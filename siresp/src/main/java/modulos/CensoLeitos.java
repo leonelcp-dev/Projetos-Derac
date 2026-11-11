@@ -23,6 +23,7 @@ import org.openqa.selenium.WebElement;
 import dadosGerais.IdentificadoresPaginaWebSIRESP;
 import dadosGerais.MesesFormatados;
 import dadosGerais.ParametrosArquivoCenso;
+import dadosGerais.ParametrosArquivoMacroCensoPlanilhaControle;
 import interacao_externa.AcoesArquivoExcel;
 import interacao_externa.AcoesGeraisPaginaWeb;
 import interacao_externa.ConversaoHMTL_XLSX;
@@ -584,13 +585,18 @@ public class CensoLeitos {
 								{
 									if(arquivoDiario.ehCelulaComString(linhaDiario, coluna))
 									{
-										if(arquivoDiario.getValorDaCelulaString(linhaDiario, coluna).matches("^\\d+$"))
+										if(arquivoDiario.getValorDaCelulaString(linhaDiario, coluna).matches("^\\d+$") && arquivoDiario.getValorDaCelulaString(linhaDiario, coluna).length() < 9)
 											celulas.add(new CelulaExcel(linhaCenso, coluna, Integer.parseInt(arquivoDiario.getValorDaCelulaString(linhaDiario, coluna)), "String"));
 										else
 											celulas.add(new CelulaExcel(linhaCenso, coluna, arquivoDiario.getValorDaCelulaString(linhaDiario, coluna), "String"));
 									}
 									else
-										celulas.add(new CelulaExcel(linhaCenso, coluna, Integer.toString(arquivoDiario.getValorDaCelulaInt(linhaDiario, coluna)), "String"));
+									{
+										if(arquivoDiario.getValorDaCelulaComoString(linhaDiario, coluna, "").length() < 9)
+											celulas.add(new CelulaExcel(linhaCenso, coluna, Integer.toString(arquivoDiario.getValorDaCelulaInt(linhaDiario, coluna)), "String"));
+										else
+											celulas.add(new CelulaExcel(linhaCenso, coluna, arquivoDiario.getValorDaCelulaComoString(linhaDiario, coluna, ""), "String"));
+									}
 								}
 								else if(ParametrosArquivoCenso.poIdUnico(coluna).getTipo().equals("Int"))
 									celulas.add(new CelulaExcel(linhaCenso, coluna, Integer.valueOf(arquivoDiario.getValorDaCelulaInt(linhaDiario, coluna)), "String"));
@@ -626,6 +632,8 @@ public class CensoLeitos {
 					arquivoConsolidado.formatarColuna(ParametrosArquivoCenso.NOME_PLANILHA_CENSO.getDescricao(), ParametrosArquivoCenso.LINHA_INICIAL_ARQUIVO_CENSO.getIndice(), ParametrosArquivoCenso.INDICE_COLUNA_DATA_DE_INTERNACAO.getIndice(), "Date");
 					arquivoConsolidado.forcarCalculos();
 					
+					atualizarPlanilhaDeControleMacro(entidade.getNomePasta(), arquivoXLSX);
+					
 					//arquivoConsolidado.copiarFormulas(linhaCenso - 1, colunasComFormulasNoArquivoCenso);
 					
 					//System.out.println("Fim do preenchimento da linha: " + linhaCenso);
@@ -633,6 +641,36 @@ public class CensoLeitos {
 			}
 		}
 	
+		return "";
+	}
+	
+	private String atualizarPlanilhaDeControleMacro(String nomePasta, String nomeArquivo)
+	{
+		String nomeArquivoCenso = pastaDestinoArquivos + "\\" + ParametrosArquivoMacroCensoPlanilhaControle.NOME_ARQUIVO.getDescricao();
+		
+		AcoesArquivoExcel arquivoCenso = new AcoesArquivoExcel(nomeArquivoCenso, ParametrosArquivoMacroCensoPlanilhaControle.LINHA_INICIAL_ARQUIVO.getIndice());
+		int primeiraLinhaArquivoDiario = ParametrosArquivoMacroCensoPlanilhaControle.LINHA_INICIAL_ARQUIVO.getIndice();
+		
+		String nomeEnum = ParametrosArquivoMacroCensoPlanilhaControle.TEXTO_INDICE_COLUNA.getDescricao() + nomePasta.replaceAll(" ", "_");
+		
+		int coluna = ParametrosArquivoMacroCensoPlanilhaControle.valueOf(nomeEnum).getIndice();
+		arquivoCenso.abrirPlanilha(ParametrosArquivoMacroCensoPlanilhaControle.NOME_PLANILHA.getDescricao(), 0);
+		
+		int ultimaLinhaPreenchidaNaColuna = arquivoCenso.getUlimtaLinhaPreenchidaEmUmaColuna(primeiraLinhaArquivoDiario, coluna);
+		
+		int linha = primeiraLinhaArquivoDiario;
+		
+		while(linha <= ultimaLinhaPreenchidaNaColuna && !arquivoCenso.getValorDaCelulaString(linha, coluna).equals(nomeArquivo))
+			linha++;
+		
+		if(linha > ultimaLinhaPreenchidaNaColuna)
+		{
+			ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
+			celulas.add(new CelulaExcel(linha, coluna, nomeArquivo, "String"));
+			
+			arquivoCenso.gravarDadosEmCelula(ParametrosArquivoMacroCensoPlanilhaControle.NOME_PLANILHA.getDescricao(), celulas, false, false, 0, null);
+		}
+		
 		return "";
 	}
 	

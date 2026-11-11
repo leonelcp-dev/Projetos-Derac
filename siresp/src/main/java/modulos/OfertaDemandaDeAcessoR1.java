@@ -3932,6 +3932,13 @@ public class OfertaDemandaDeAcessoR1 {
 		
 		String nomeArquivo = arquivo.getNomeDoArquivo();
 		LocalDate data = LocalDate.now();
+		
+		pastaRelatorioCDRA += "\\" + data.getYear();
+		Pasta pasta = new Pasta(pastaRelatorioCDRA, true);
+		
+		pastaRelatorioCDRA += "\\" + meses.getMeses().get(data.getMonthValue() - 1).getMesNumero() + " " + meses.getMeses().get(data.getMonthValue() - 1).getMesDescricao() + " " + data.getYear();
+		pasta = new Pasta(pastaRelatorioCDRA, true);	
+		
 		nomeArquivo  = nomeArquivo.replace(".xlsx", " - " + data.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ".xlsx");
 		
 		arquivo.CopiarArquivo(pastaRelatorioCDRA + "\\" + nomeArquivo);
@@ -3948,6 +3955,13 @@ public class OfertaDemandaDeAcessoR1 {
 		
 		String nomeArquivo = arquivo.getNomeDoArquivo();
 		LocalDate data = LocalDate.now();
+		
+		pastaRelatorioCDIDR += "\\" + data.getYear();
+		Pasta pasta = new Pasta(pastaRelatorioCDIDR, true);
+		
+		pastaRelatorioCDIDR += "\\" + meses.getMeses().get(data.getMonthValue() - 1).getMesNumero() + " " + meses.getMeses().get(data.getMonthValue() - 1).getMesDescricao() + " " + data.getYear();
+		pasta = new Pasta(pastaRelatorioCDIDR, true);
+		
 		nomeArquivo  = nomeArquivo.replace(".xlsx", " - " + data.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ".xlsx");
 		
 		arquivo.CopiarArquivo(pastaRelatorioCDIDR + "\\" + nomeArquivo);

@@ -90,57 +90,63 @@ public class InteracaoComSIRESP
 //    	options.setExperimentalOption("debuggerAddress", "127.0.0.1:9222");
 //    	options.addArguments("--remote-allow-origins=*"); 
     	
-    	String[] opcoesChrome = {"Sim", "Não"}; 
-        int escolhaChrome = JOptionPane.showOptionDialog( null, "Deseja abrir o Google Chrome no modo de processamento?", "Google Chrome", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoesChrome, opcoesChrome[0] );
-        
-        if(escolhaChrome == 0)
-        {
-        	AbrirGoogleChrome chrome = new AbrirGoogleChrome();
-        	try {
-        		
-				chrome.abrir(nomeUsuario);
-			} catch (Exception e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-        }
+    	WebDriver driver = null;
     	
-		//System.setProperty("webdriver.chrome.driver", "C:\\chromedriver-win64\\chromedriver.exe"); 
-		ChromeOptions options = new ChromeOptions(); 
-		options.addArguments("user-data-dir=C:\\chrome-temp"); 
-		options.addArguments("profile-directory=Default"); // ou "Profile 1" 
-		//options.addArguments("--disable-gpu");
-		//options.addArguments("--no-sandbox");
-		options.setExperimentalOption("debuggerAddress", "127.0.0.1:9222");
+    	//if(!((args.length > 0 && escolha == 0) && (args.length >=2 && args[2].equals("SIM"))))
+    	//{
+	    	String[] opcoesChrome = {"Sim", "Não"}; 
+	        int escolhaChrome = JOptionPane.showOptionDialog( null, "Deseja abrir o Google Chrome no modo de processamento?", "Google Chrome", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoesChrome, opcoesChrome[0] );
+	        
+	        if(escolhaChrome == 0)
+	        {
+	        	AbrirGoogleChrome chrome = new AbrirGoogleChrome();
+	        	try {
+	        		
+					chrome.abrir(nomeUsuario);
+				} catch (Exception e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+	        }
+	    	
+			//System.setProperty("webdriver.chrome.driver", "C:\\chromedriver-win64\\chromedriver.exe"); 
+			ChromeOptions options = new ChromeOptions(); 
+			options.addArguments("user-data-dir=C:\\chrome-temp"); 
+			options.addArguments("profile-directory=Default"); // ou "Profile 1" 
+			//options.addArguments("--disable-gpu");
+			//options.addArguments("--no-sandbox");
+			options.setExperimentalOption("debuggerAddress", "127.0.0.1:9222");
+	
+	    	driver = new ChromeDriver(options);
+	
+	    	//driver.get("about:blank");
+	    	//((JavascriptExecutor) driver).executeScript("window.focus();");
+	    	
+	        driver.get("https://www.siresp.saude.sp.gov.br/principal.php");
+	        //driver.get("https://www.google.com/");    
+	        
+	        //testando se a página está carregada
+			/*
+			 * JavascriptExecutor js = (JavascriptExecutor) driver;
+			 * 
+			 * String readyState = (String) js.executeScript("return document.readyState");
+			 * 
+			 * System.out.println(readyState);
+			 */
+	        
+	        //driver.navigate().refresh();
+	        
+	        BuildInfo buildInfo = new BuildInfo();
+	        System.out.println("Selenium: " + buildInfo.getReleaseLabel());
+	        
+	        Capabilities caps = ((RemoteWebDriver) driver).getCapabilities();
+	        System.out.println("Chrome: " + caps.getBrowserVersion());
+	        System.out.println("Chrome Version: " + ((Map<?, ?>) caps.getCapability("chrome")).get("chromedriverVersion"));
+	
+	        System.out.println("Page Title: " + driver.getTitle());
 
-    	WebDriver driver = new ChromeDriver(options);
-
-    	//driver.get("about:blank");
-    	//((JavascriptExecutor) driver).executeScript("window.focus();");
+    	//}
     	
-        driver.get("https://www.siresp.saude.sp.gov.br/principal.php");
-        //driver.get("https://www.google.com/");    
-        
-        //testando se a página está carregada
-		/*
-		 * JavascriptExecutor js = (JavascriptExecutor) driver;
-		 * 
-		 * String readyState = (String) js.executeScript("return document.readyState");
-		 * 
-		 * System.out.println(readyState);
-		 */
-        
-        //driver.navigate().refresh();
-        
-        BuildInfo buildInfo = new BuildInfo();
-        System.out.println("Selenium: " + buildInfo.getReleaseLabel());
-        
-        Capabilities caps = ((RemoteWebDriver) driver).getCapabilities();
-        System.out.println("Chrome: " + caps.getBrowserVersion());
-        System.out.println("Chrome Version: " + ((Map<?, ?>) caps.getCapability("chrome")).get("chromedriverVersion"));
-
-        System.out.println("Page Title: " + driver.getTitle());
-        
         if(abrirMenuInicial)
         {
 	        String[] opcoes = {

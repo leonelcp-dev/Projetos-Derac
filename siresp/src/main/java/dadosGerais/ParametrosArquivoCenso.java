@@ -9,7 +9,7 @@ public enum ParametrosArquivoCenso {
 		
 	INDICE_COLUNA_PACIENTE(0, 0, "Paciente", "String", ""),
 	INDICE_COLUNA_DATA_NASCIMENTO(1, 1, "Data Nascimento", "Date", "dd/MM/yyyy"),
-	INDICE_COLUNA_CNS(2, 2, "CNS", "Int", ""),
+	INDICE_COLUNA_CNS(2, 2, "CNS", "String", ""),
 	INDICE_COLUNA_DATA_DE_INTERNACAO(3, 3, "Data de Internação", "Date", "dd/MM/yyyy"),
 	INDICE_COLUNA_DESCRICAO_ENFERMARIA(4, 4, "Descrição Enfermaria", "String", ""),
 	INDICE_COLUNA_DESCRICAO_LEITO(5, 5, "Descrição Leito", "String", ""),

@@ -44,7 +44,9 @@ import modulos.UrgenciaAguardando;
 import modulos.UrgenciaFinalizado;
 import modulosGEFIC.ConsolidadoGEFIC;
 import modulosGEFIC.FilasNominaisGEFIC;
+import modulosGEFIC.PacientePorEspecialidade;
 import modulosGEFIC.RelatoriosGEFIC;
+import modulosGEFIC.TempoDeEsperaPorProcedimento;
 import utils.Utils;
 
 /**
@@ -253,6 +255,16 @@ public class InteracaoComGEFICPaginaInicial
 	    		
 	    		filaNominalGEFIC.gerarFilasNominaisPorStatus(competenciaString, dataExecucaoString, IdentificadoresPaginaWebGEFIC.TEXTO_STATUS_PROCEDIMENTO_REALIZADO.getTextoIdentificador(), false);
 	    		filaNominalGEFIC.gerarFilasNominaisPorStatus(competenciaString, dataExecucaoString, IdentificadoresPaginaWebGEFIC.TEXTO_STATUS_ENTREGA_REALIZADA.getTextoIdentificador(), true);
+	    		
+	    		PacientePorEspecialidade pacientePorEspecialidade = new PacientePorEspecialidade("C:\\Users\\" + nomeUsuario, ambiente, false);
+	    		
+	    		pacientePorEspecialidade.gerarRelacaoPacientesPorEspecialidade(competenciaString, dataExecucaoString, false);
+	    		pacientePorEspecialidade.gerarRelacaoPacientesPorEspecialidade(competenciaString, dataExecucaoString, true);
+	    		
+	    		TempoDeEsperaPorProcedimento tempoDeEsperaPorProcedimento = new TempoDeEsperaPorProcedimento("C:\\Users\\" + nomeUsuario, ambiente, false);
+	    		
+	    		tempoDeEsperaPorProcedimento.gerarRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, false);
+	    		tempoDeEsperaPorProcedimento.gerarRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, true);
         	}
         }
        

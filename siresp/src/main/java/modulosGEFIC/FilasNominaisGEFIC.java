@@ -35,6 +35,7 @@ import interacao_externa.ExcelBinder;
 import modelosDados.CelulaExcel;
 import modelosDados.Demanda;
 import modelosDados.FilaGEFIC;
+import modelosDados.TempoDeEspera;
 import modelosDados.UrgenciaFinalizadoAgrupado;
 import tratamentoDeArquivos.Arquivo;
 import tratamentoDeArquivos.Pasta;
@@ -127,6 +128,7 @@ public class FilasNominaisGEFIC
 		LocalDate dataDownload = LocalDate.parse(dataArquivo, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 		
 		HashMap<String, ArrayList<FilaGEFIC>> filaPorEstabelecimento = new HashMap<String, ArrayList<FilaGEFIC>>();
+		HashMap<String, HashMap<String, TempoDeEspera>> temposDeEspera = new HashMap<String, HashMap<String,TempoDeEspera>>();
 		
 		//consolidados urgência
     	ArrayList<FilaGEFIC> filaGEFIC = new ArrayList<FilaGEFIC>();
@@ -166,8 +168,46 @@ public class FilasNominaisGEFIC
     				entradaNaFila.setTempoEsperaNumerico(Integer.parseInt(entradaNaFila.getTempodeEspera()));
     			}catch(Exception e)
 	    		{
-	    			entradaNaFila.setTempoEsperaNumerico(0);
+    				LocalDate dataIndicacao = LocalDate.parse(entradaNaFila.getDataindicacao(), DateTimeFormatter.ofPattern(ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_DATA_INDICACAO.getFormato()));
+    				LocalDate dataSaida = LocalDate.parse(entradaNaFila.getDatadesaida(), DateTimeFormatter.ofPattern(ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_DATA_SAIDA.getFormato()));
+    				
+    				entradaNaFila.setTempoEsperaNumerico((int)ChronoUnit.DAYS.between(dataIndicacao, dataSaida));
 	    		}
+    			
+    			if(entradaNaFila.getTempomediodeEspera().trim().equals(""))
+    			{
+    				
+    				if(temposDeEspera.containsKey(entradaNaFila.getEstabelecimento()))
+    				{
+    					HashMap<String, TempoDeEspera> temposDeEsperaUnidade = temposDeEspera.get(entradaNaFila.getEstabelecimento());
+    					
+    					if(temposDeEsperaUnidade.containsKey(entradaNaFila.getProcedimento()))
+    					{
+    						TempoDeEspera tempoDeEsperaProcedimento  = temposDeEsperaUnidade.get(entradaNaFila.getProcedimento());
+    						
+    						tempoDeEsperaProcedimento.incluirTempoDeEspera(entradaNaFila.getTempoEsperaNumerico());
+    					}
+    					else
+    					{
+    						TempoDeEspera tempoDeEsperaProcedimento = new TempoDeEspera();
+    						
+    						tempoDeEsperaProcedimento.incluirTempoDeEspera(entradaNaFila.getTempoEsperaNumerico());
+    						
+    						temposDeEsperaUnidade.put(entradaNaFila.getProcedimento(), tempoDeEsperaProcedimento);
+    					}
+    				}
+    				else
+    				{
+    					TempoDeEspera tempoDeEsperaProcedimento = new TempoDeEspera();
+						
+						tempoDeEsperaProcedimento.incluirTempoDeEspera(entradaNaFila.getTempoEsperaNumerico());
+						
+						HashMap<String, TempoDeEspera> temposDeEsperaUnidade = new HashMap<String, TempoDeEspera>();
+						temposDeEsperaUnidade.put(entradaNaFila.getProcedimento(), tempoDeEsperaProcedimento);
+						
+						temposDeEspera.put(entradaNaFila.getEstabelecimento(), temposDeEsperaUnidade);
+    				}
+    			}
     		}
     	}
     	
@@ -196,7 +236,13 @@ public class FilasNominaisGEFIC
     			filaPorEstabelecimento.put(entradaNaFila.getEstabelecimento(), filaDoEstabelecimento);
     		}
     		
-    		celulas.addAll(criarLinhaFilaNominal(entradaNaFila, linhaArquivo));
+    		TempoDeEspera tempoDeEsperaCalculado = null;
+    		
+    		if(temposDeEspera.containsKey(entradaNaFila.getEstabelecimento()))
+    			if(temposDeEspera.get(entradaNaFila.getEstabelecimento()).containsKey(entradaNaFila.getProcedimento()))
+    				tempoDeEsperaCalculado = temposDeEspera.get(entradaNaFila.getEstabelecimento()).get(entradaNaFila.getProcedimento());
+    		
+    		celulas.addAll(criarLinhaFilaNominal(entradaNaFila, linhaArquivo, tempoDeEsperaCalculado));
     		
     		linhaArquivo++;
     	}
@@ -204,7 +250,7 @@ public class FilasNominaisGEFIC
     	String pastaArquivoVazio = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getPastaAutomatizacao();
     	Arquivo arquivo = new Arquivo(pastaArquivoVazio, diretoriosCDIDR.getArquivoFilaNominalVazio());
     	
-    	String destinoArquivo = copiarArquivoVazioParaPastaFilas(arquivo, dataDownload, pastaTipoFila);
+    	String destinoArquivo = copiarArquivoVazioParaPastaFilas(arquivo, dataDownload, pastaTipoFila, null);
     	
     	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoFilaNominalVazio());
     	
@@ -223,7 +269,13 @@ public class FilasNominaisGEFIC
     		
     		for(FilaGEFIC entradaNaFila : fila)
         	{
-        		celulas.addAll(criarLinhaFilaNominal(entradaNaFila, linhaArquivo));
+    			TempoDeEspera tempoDeEsperaCalculado = null;
+        		
+        		if(temposDeEspera.containsKey(entradaNaFila.getEstabelecimento()))
+        			if(temposDeEspera.get(entradaNaFila.getEstabelecimento()).containsKey(entradaNaFila.getProcedimento()))
+        				tempoDeEsperaCalculado = temposDeEspera.get(entradaNaFila.getEstabelecimento()).get(entradaNaFila.getProcedimento());
+    			
+        		celulas.addAll(criarLinhaFilaNominal(entradaNaFila, linhaArquivo, tempoDeEsperaCalculado));
         		
         		linhaArquivo++;
         	}
@@ -231,11 +283,12 @@ public class FilasNominaisGEFIC
         	pastaArquivoVazio = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getPastaAutomatizacao();
         	arquivo = new Arquivo(pastaArquivoVazio, diretoriosCDIDR.getArquivoFilaNominalVazio());
         	
-        	destinoArquivo = copiarArquivoVazioParaPastaFilas(arquivo, dataDownload, pastaTipoFila);
+        	destinoArquivo = copiarArquivoVazioParaPastaFilas(arquivo, dataDownload, pastaTipoFila, estabelecimento);
         	
         	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoFilaNominalVazio());
         	
-        	nome = "Realizados - " + estabelecimento + ".xlsx";
+        	//nome = "Realizados - " + estabelecimento + ".xlsx";
+        	nome = "Realizados.xlsx";
         	arquivo.renomear(nome);
         	
         	arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICFilasRelatorio.LINHA_INICIAL_ARQUIVO.getIndice());
@@ -245,7 +298,7 @@ public class FilasNominaisGEFIC
 		return "";
 	}
 	
-	private String copiarArquivoVazioParaPastaFilas(Arquivo arquivo, LocalDate data, String pastaTipoArquivo)
+	private String copiarArquivoVazioParaPastaFilas(Arquivo arquivo, LocalDate data, String pastaTipoArquivo, String estabelecimento)
 	{
 		String caminhoDaPasta = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getRelatoriosFechamento();
 		caminhoDaPasta = caminhoDaPasta + "\\" + data.getYear();
@@ -260,12 +313,18 @@ public class FilasNominaisGEFIC
 		caminhoDaPasta = caminhoDaPasta + "\\" + pastaTipoArquivo;
 		pasta = new Pasta(caminhoDaPasta, true);
 		
+		if(estabelecimento != null)
+		{
+			caminhoDaPasta = caminhoDaPasta + "\\" + estabelecimento;
+			pasta = new Pasta(caminhoDaPasta, true);
+		}
+		
 		arquivo.CopiarArquivo(caminhoDaPasta + "\\" + arquivo.getNomeDoArquivo());
 		
 		return caminhoDaPasta;
 	}
 	
-	private ArrayList<CelulaExcel> criarLinhaFilaNominal(FilaGEFIC entradaNaFila, int linha)
+	private ArrayList<CelulaExcel> criarLinhaFilaNominal(FilaGEFIC entradaNaFila, int linha, TempoDeEspera tempoDeEsperaCalculado)
 	{
 		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
 		
@@ -307,13 +366,25 @@ public class FilasNominaisGEFIC
 		}
 		
 		if(entradaNaFila.getTempomediodeEspera().equals(""))
-			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MEDIO_ESPERA.getIndice(), "", "String"));
+		{
+			if(tempoDeEsperaCalculado == null)
+				celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MEDIO_ESPERA.getIndice(), "", "String"));
+			else
+				celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MEDIO_ESPERA.getIndice(), tempoDeEsperaCalculado.getTempoMedio(), ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MEDIO_ESPERA.getTipo()));
+		}
 		else
 			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MEDIO_ESPERA.getIndice(), Integer.parseInt(entradaNaFila.getTempomediodeEspera()), ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MEDIO_ESPERA.getTipo()));
+		
 		if(entradaNaFila.getTempomaximodeEspera().equals(""))
-			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MAXIMO_ESPERA.getIndice(), "", "String"));
+		{
+			if(tempoDeEsperaCalculado == null)
+				celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MAXIMO_ESPERA.getIndice(), "", "String"));
+			else
+				celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MAXIMO_ESPERA.getIndice(), tempoDeEsperaCalculado.getMaximoTempo(), ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MAXIMO_ESPERA.getTipo()));
+		}
 		else
 			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MAXIMO_ESPERA.getIndice(), Integer.parseInt(entradaNaFila.getTempomaximodeEspera()), ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_TEMPO_MAXIMO_ESPERA.getTipo()));
+		
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_OBSERVACOES.getIndice(), entradaNaFila.getObservacoes(), ParametrosArquivoGEFICFilasRelatorio.INDICE_COLUNA_OBSERVACOES.getTipo()));
 		
 		return celulas;

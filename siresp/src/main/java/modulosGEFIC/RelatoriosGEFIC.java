@@ -223,6 +223,7 @@ public class RelatoriosGEFIC
 		}
 		
 		moverParaPastaFilas(arquivoBaixado, data);
+		//moverParaPastaFilasProcessadas(arquivoBaixado, data, ehOPM);
 		
 		//while(paginaWeb.elementoEstaVisivelPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_AGUARDANDO.getTextoIdentificador()));
 		while(paginaWeb.elementoEstaVisivelPeloClassName(driver, IdentificadoresPaginaWebGEFIC.CLASS_NAME_AGUARDANDO.getTextoIdentificador()));
@@ -282,7 +283,9 @@ public class RelatoriosGEFIC
 			arquivoBaixado.renomear(nomeArquivo);				
 		}
 		
+		
 		moverParaPastaFilas(arquivoBaixado, data);
+		//moverParaPastaFilasProcessadas(arquivoBaixado, data, ehOPM);
 		
 		//while(paginaWeb.elementoEstaVisivelPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_AGUARDANDO.getTextoIdentificador()));
 		while(paginaWeb.elementoEstaVisivelPeloClassName(driver, IdentificadoresPaginaWebGEFIC.CLASS_NAME_AGUARDANDO.getTextoIdentificador()));
@@ -308,6 +311,50 @@ public class RelatoriosGEFIC
 		
 		caminhoDaPasta = caminhoDaPasta + "\\" + data.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 		pasta = new Pasta(caminhoDaPasta, true);
+		
+		arquivo.mover(caminhoDaPasta + "\\" + arquivo.getNomeDoArquivo());
+		
+		return "";
+	}
+	
+	private String copiarParaPastaFilas(Arquivo arquivo, LocalDate data)
+	{
+		String caminhoDaPasta = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getPastaArquivosBaixados();
+		caminhoDaPasta = caminhoDaPasta + "\\" + data.getYear();
+		Pasta pasta = new Pasta(caminhoDaPasta, true);
+		
+		caminhoDaPasta = caminhoDaPasta + "\\" + meses.getMeses().get(data.getMonthValue() - 1).getMesNumero() + " - " + Utils.primeiraMaiuscula(meses.getMeses().get(data.getMonthValue() - 1).getMesDescricao()) + " de " + data.getYear();
+		pasta = new Pasta(caminhoDaPasta, true);
+		
+		caminhoDaPasta = caminhoDaPasta + "\\" + data.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		pasta = new Pasta(caminhoDaPasta, true);
+		
+		arquivo.CopiarArquivo(caminhoDaPasta + "\\" + arquivo.getNomeDoArquivo());
+		
+		return "";
+	}
+	
+	private String moverParaPastaFilasProcessadas(Arquivo arquivo, LocalDate data, boolean ehOPM)
+	{
+		String pastaTipoFila;
+		
+		if(ehOPM)
+			pastaTipoFila = "OPM";
+		else
+			pastaTipoFila = "ELETIVAS";
+		
+		String caminhoDaPasta = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getRelatoriosFechamento();
+		caminhoDaPasta = caminhoDaPasta + "\\" + data.getYear();
+		Pasta pasta = new Pasta(caminhoDaPasta, true);
+		
+		caminhoDaPasta = caminhoDaPasta + "\\" + meses.getMeses().get(data.getMonthValue() - 1).getMesNumero() + " - " + Utils.primeiraMaiuscula(meses.getMeses().get(data.getMonthValue() - 1).getMesDescricao()) + " de " + data.getYear();
+		pasta = new Pasta(caminhoDaPasta, true);
+		
+		caminhoDaPasta = caminhoDaPasta + "\\" + data.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		pasta = new Pasta(caminhoDaPasta, true);
+		
+		caminhoDaPasta = caminhoDaPasta + "\\" + pastaTipoFila;
+		pasta = new Pasta(caminhoDaPasta, true);			
 		
 		arquivo.mover(caminhoDaPasta + "\\" + arquivo.getNomeDoArquivo());
 		

@@ -25,12 +25,14 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	TESTE_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA_CDRL(9, TESTE_PASTA_RELATORIOS_GEFIC.getTextoIdentificador() + "\\Consolidado\\GEFIC " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
 	TESTE_PASTA_AUTOMATIZACAO(0, "GEFIC\\Tabela 7"),
 	TESTE_ARQUIVO_FILA_NOMINAL_VAZIO(12, "Fila Nominal GEFIC VAZIO.xlsx"),
+	TESTE_ARQUIVO_PACIENTE_POR_ESPECIALIDADE_VAZIO(12, "Paciente por Especialidade GEFIC VAZIO.xlsx"),
+	TESTE_ARQUIVO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO(12, "Tempo de Espera por Procedimento GEFIC VAZIO.xlsx"),
 
 	PROD_PASTA_RELATORIOS_GEFIC(9, "04. GEFIC"),
-	PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA(9, PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador() + "\\ADM_DERAC\\JANAINA\\GEFIC\\INDICADORES"),
+	PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA(9, "02. LEITOS\\ADM_DERAC\\JANAINA\\GEFIC\\INDICADORES\\GEFIC " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
 	PROD_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA(9, PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador() + "\\BANCO DE DADOS\\GEFIC " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
 	PROD_ARQUIVO_CONSOLIDADO_GEFIC_OPM(9, PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador() + "\\BANCO DE DADOS\\GEFIC OPM " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
-	PROD_ARQUIVO_ENTIDADES(9, "BANCO DE DADOS\\Base para automatização\\GEFIC\\unidadesGEFIC.csv"),
+	PROD_ARQUIVO_ENTIDADES(9, PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador() + "\\BANCO DE DADOS\\Base para automatização\\GEFIC\\unidadesGEFIC.csv"),
 	PROD_ARQUIVO_STATUS_NORMALIZADO(9,PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador() + "\\BANCO DE DADOS\\Base para automatização\\GEFIC\\StatusNormalizados.xlsx"),
 	PROD_ARQUIVO_MONITORAMENTO_NAO_CONFORMIDADES(9, "02. LEITOS\\ADM_DERAC\\JANAINA\\MONITORAMENTOS " + MASCARA_ANO_DINAMICOS.getTextoIdentificador() + "\\MONITORAMENTO " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
 	PROD_ARQUIVO_COPIA_MONITORAMENTO_NAO_CONFORMIDADES(9, PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador() + "\\BANCO DE DADOS\\MONITORAMENTO " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
@@ -40,6 +42,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	PROD_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA_CDRL(9, "02. LEITOS\\ADM_DERAC\\JANAINA\\GEFIC\\INDICADORES\\GEFIC " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
 	PROD_PASTA_AUTOMATIZACAO(0, "BANCO DE DADOS\\Base para automatização"),
 	PROD_ARQUIVO_FILA_NOMINAL_VAZIO(12, "Fila Nominal GEFIC VAZIO.xlsx"),
+	PROD_ARQUIVO_PACIENTE_POR_ESPECIALIDADE_VAZIO(12, "Paciente por Especialidade GEFIC VAZIO.xlsx"),
+	PROD_ARQUIVO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO(12, "Tempo de Espera por Procedimento GEFIC VAZIO.xlsx"),
 
 	TESTE(TESTE_PASTA_RELATORIOS_GEFIC.getTextoIdentificador(), TESTE_ARQUIVO_ENTIDADES.getTextoIdentificador(), 
 			TESTE_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), TESTE_ARQUIVO_CONSOLIDADO_GEFIC_OPM.getTextoIdentificador(),
@@ -47,7 +51,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			TESTE_PASTA_ARQUIVOS_BAIXADOS.getTextoIdentificador(), TESTE_PASTA_RELATORIOS_FECHAMENTO.getTextoIdentificador(), 
 			TESTE_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA_CDRL.getTextoIdentificador(), TESTE_PASTA_AUTOMATIZACAO.getTextoIdentificador(), 
 			TESTE_ARQUIVO_FILA_NOMINAL_VAZIO.getTextoIdentificador(), TESTE_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA.getTextoIdentificador(),
-			TESTE_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA_CDRL.getTextoIdentificador(), TESTE_ARQUIVO_COPIA_MONITORAMENTO_NAO_CONFORMIDADES.getTextoIdentificador()),
+			TESTE_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA_CDRL.getTextoIdentificador(), TESTE_ARQUIVO_COPIA_MONITORAMENTO_NAO_CONFORMIDADES.getTextoIdentificador(),
+			TESTE_ARQUIVO_PACIENTE_POR_ESPECIALIDADE_VAZIO.getTextoIdentificador(), TESTE_ARQUIVO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador()),
 	
 	PRODUCAO(PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador(), PROD_ARQUIVO_ENTIDADES.getTextoIdentificador(), 
 			PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), PROD_ARQUIVO_CONSOLIDADO_GEFIC_OPM.getTextoIdentificador(), 
@@ -55,7 +60,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			PROD_PASTA_ARQUIVOS_BAIXADOS.getTextoIdentificador(), PROD_PASTA_RELATORIOS_FECHAMENTO.getTextoIdentificador(),
 			PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA_CDRL.getTextoIdentificador(), PROD_PASTA_AUTOMATIZACAO.getTextoIdentificador(), 
 			PROD_ARQUIVO_FILA_NOMINAL_VAZIO.getTextoIdentificador(), PROD_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA.getTextoIdentificador(),
-			PROD_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA_CDRL.getTextoIdentificador(), PROD_ARQUIVO_COPIA_MONITORAMENTO_NAO_CONFORMIDADES.getTextoIdentificador());
+			PROD_ARQUIVO_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA_CDRL.getTextoIdentificador(), PROD_ARQUIVO_COPIA_MONITORAMENTO_NAO_CONFORMIDADES.getTextoIdentificador(),
+			PROD_ARQUIVO_PACIENTE_POR_ESPECIALIDADE_VAZIO.getTextoIdentificador(), PROD_ARQUIVO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador());
 	
 	private String pastaDadosGEFIC;
 	private String arquivoConsolidadoGEFICCirurgiasEletivas;
@@ -71,6 +77,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	private String copiaArquivoConsolidadoGEFICCirurgiasEletivas;
 	private String copiaArquivoConsolidadoGEFICCirurgiasEletivasCDRL;
 	private String copiaArquivoMonitoramentoNaoConformidades;
+	private String arquivoPacientePorEspecialidadeVazio;
+	private String arquivoTempoDeEsperaPorProcedimentoVazio;
 	
 	private int indice;
 	private String textoIdentificador;
@@ -84,7 +92,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	IdentificadoresPastasCompartilhadasCDIDRGEFIC(String pastaDadosGEFIC, String arquivoEntidades, String arquivoConsolidadoGEFICCirurgiasEletivas, 
 			String arquivoConsolidadoGEFICOPM, String arquivoStatusNormalizados, String arquivoMonitoramentoNaoConformidades, String pastaArquivosBaixados, 
 			String relatoriosFechamento, String arquivoConsolidadoGEFICCirurgiasEletivasCDRL, String pastaAutomatizacao, String arquivoFilaNominalVazio,
-			String copiaArquivoConsolidadoGEFICCirurgiasEletivas, String copiaArquivoConsolidadoGEFICCirurgiasEletivasCDRL, String copiaArquivoMonitoramentoNaoConformidades)
+			String copiaArquivoConsolidadoGEFICCirurgiasEletivas, String copiaArquivoConsolidadoGEFICCirurgiasEletivasCDRL, String copiaArquivoMonitoramentoNaoConformidades,
+			String arquivoPacientePorEspecialidadeVazio, String arquivoTempoDeEsperaPorProcedimentoVazio)
 	{
 		this.pastaDadosGEFIC = pastaDadosGEFIC;
 		this.arquivoConsolidadoGEFICCirurgiasEletivas = arquivoConsolidadoGEFICCirurgiasEletivas;
@@ -100,6 +109,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 		this.copiaArquivoConsolidadoGEFICCirurgiasEletivas = copiaArquivoConsolidadoGEFICCirurgiasEletivas;
 		this.copiaArquivoConsolidadoGEFICCirurgiasEletivasCDRL = copiaArquivoConsolidadoGEFICCirurgiasEletivasCDRL;
 		this.copiaArquivoMonitoramentoNaoConformidades = copiaArquivoMonitoramentoNaoConformidades;
+		this.arquivoPacientePorEspecialidadeVazio = arquivoPacientePorEspecialidadeVazio;
+		this.arquivoTempoDeEsperaPorProcedimentoVazio = arquivoTempoDeEsperaPorProcedimentoVazio;
 	}
 
 	public String getTextoIdentificador() {
@@ -230,5 +241,21 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 
 	public void setCopiaArquivoMonitoramentoNaoConformidades(String copiaArquivoMonitoramentoNaoConformidades) {
 		this.copiaArquivoMonitoramentoNaoConformidades = copiaArquivoMonitoramentoNaoConformidades;
+	}
+
+	public String getArquivoPacientePorEspecialidadeVazio() {
+		return arquivoPacientePorEspecialidadeVazio;
+	}
+
+	public void setArquivoPacientePorEspecialidadeVazio(String arquivoPacientePorEspecialidadeVazio) {
+		this.arquivoPacientePorEspecialidadeVazio = arquivoPacientePorEspecialidadeVazio;
+	}
+
+	public String getArquivoTempoDeEsperaPorProcedimentoVazio() {
+		return arquivoTempoDeEsperaPorProcedimentoVazio;
+	}
+
+	public void setArquivoTempoDeEsperaPorProcedimentoVazio(String arquivoTempoDeEsperaPorProcedimentoVazio) {
+		this.arquivoTempoDeEsperaPorProcedimentoVazio = arquivoTempoDeEsperaPorProcedimentoVazio;
 	}
 }
