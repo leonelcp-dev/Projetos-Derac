@@ -38,7 +38,9 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 	TESTE_PASTA_ARQUIVOS_PARA_AUTOMATIZACAO(13, "Oferta e Demanda\\Arquivos Vazios"),
 	TESTE_NOME_ARQUIVO_UNIDADES_DEMANDA_REPRIMIDA(13, "Ambulatorial\\entidadesParaDemandaReprimida.csv"),
 	TESTE_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR(13, "Oferta e Demanda"),
-	
+	TESTE_ARQUIVO_FERIADOS(13, "Oferta e Demanda\\Feriados.xlsx"),
+	TESTE_ARQUIVO_CONTROLE_OFERTA_DEMANDA(13, "Oferta e Demanda\\Controle Oferta Demanda.xlsx"),
+	TESTE_ARQUIVO_CONTROLE_ABSENTEISMO(13, "Oferta e Demanda\\Controle Absenteismo.xlsx"),	
 	
 
 	PROD_PASTA_FILAS_NOMINAIS(0, "FILAS NOMINAIS - UNIDADES"),
@@ -70,6 +72,9 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 	PROD_PASTA_ARQUIVOS_PARA_AUTOMATIZACAO(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda"),
 	PROD_NOME_ARQUIVO_UNIDADES_DEMANDA_REPRIMIDA(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Demanda Reprimida\\entidadesParaDemandaReprimida.csv"),
 	PROD_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR(13, "01 - BANCO DE DADOS\\Oferta e Demanda"),
+	PROD_ARQUIVO_FERIADOS(13, "01 - BANCO DE DADOS\\Oferta e Demanda\\Feriados.xlsx"),
+	PROD_ARQUIVO_CONTROLE_OFERTA_DEMANDA(13, "01 - BANCO DE DADOS\\Oferta e Demanda\\Controle Oferta Demanda.xlsx"),
+	PROD_ARQUIVO_CONTROLE_ABSENTEISMO(13, "01 - BANCO DE DADOS\\Oferta e Demanda\\Controle Absenteismo.xlsx"),
 	
 	TESTE(TESTE_PASTA_FILAS_NOMINAIS.getTextoIdentificador(),
 			TESTE_PASTA_ABSENTEISMO.getTextoIdentificador(),
@@ -96,7 +101,10 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 			TESTE_NOME_ARQUIVO_DE_PARA_ESPECIALIDADES.getTextoIdentificador(),
 			TESTE_PASTA_ARQUIVOS_PARA_AUTOMATIZACAO.getTextoIdentificador(),
 			TESTE_NOME_ARQUIVO_UNIDADES_DEMANDA_REPRIMIDA.getTextoIdentificador(),
-			TESTE_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR.getTextoIdentificador()),
+			TESTE_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR.getTextoIdentificador(),
+			TESTE_ARQUIVO_FERIADOS.getTextoIdentificador(),
+			TESTE_ARQUIVO_CONTROLE_OFERTA_DEMANDA.getTextoIdentificador(),
+			TESTE_ARQUIVO_CONTROLE_ABSENTEISMO.getTextoIdentificador()),
 	
 	PRODUCAO(PROD_PASTA_FILAS_NOMINAIS.getTextoIdentificador(),
 			PROD_PASTA_ABSENTEISMO.getTextoIdentificador(),
@@ -123,7 +131,10 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 			PROD_NOME_ARQUIVO_DE_PARA_ESPECIALIDADES.getTextoIdentificador(),
 			PROD_PASTA_ARQUIVOS_PARA_AUTOMATIZACAO.getTextoIdentificador(),
 			PROD_NOME_ARQUIVO_UNIDADES_DEMANDA_REPRIMIDA.getTextoIdentificador(),
-			PROD_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR.getTextoIdentificador());
+			PROD_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR.getTextoIdentificador(),
+			PROD_ARQUIVO_FERIADOS.getTextoIdentificador(),
+			PROD_ARQUIVO_CONTROLE_OFERTA_DEMANDA.getTextoIdentificador(),
+			PROD_ARQUIVO_CONTROLE_ABSENTEISMO.getTextoIdentificador());
 	
 	
 	
@@ -153,6 +164,9 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 	private String pastaArquivosParaAutomatizacao;
 	private String nomeArquivoUnidadesDemandaReprimida;
 	private String pastaRelatorioOfertaEDemandaCDIDR;
+	private String arquivoFeriados;
+	private String arquivoControleOfertaDemanda;
+	private String arquivoControleAbsenteismo;
 	
 	private int indice;
 	private String textoIdentificador;
@@ -172,7 +186,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 										String nomeArquivoBDConsolidadoNovasSolicitacoesRegulada, String nomeArquivoOfertaDemanda, 
 										String nomeArquivoRelacoesEspecialidadesBloqueio, String pastaArquivosOfertasParaDERAC, String nomeArquivoUnidadesExecutantes,
 										String nomeArquivoDeParaEspecialidades, String pastaArquivosParaAutomatizacao, String nomeArquivoUnidadesDemandaReprimida,
-										String pastaRelatorioOfertaEDemandaCDIDR)
+										String pastaRelatorioOfertaEDemandaCDIDR, String arquivoFeriados, String arquivoControleOfertaDemanda, 
+										String arquivoControleAbsenteismo)
 	{
 		this.pastaFilasNominais = pastaFilasNominais;
 		this.pastaAbsenteismo = pastaAbsenteismo;
@@ -200,6 +215,9 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 		this.pastaArquivosParaAutomatizacao = pastaArquivosParaAutomatizacao;
 		this.nomeArquivoUnidadesDemandaReprimida = nomeArquivoUnidadesDemandaReprimida;
 		this.pastaRelatorioOfertaEDemandaCDIDR = pastaRelatorioOfertaEDemandaCDIDR;
+		this.arquivoFeriados = arquivoFeriados;
+		this.arquivoControleOfertaDemanda = arquivoControleOfertaDemanda;
+		this.arquivoControleAbsenteismo = arquivoControleAbsenteismo;
 	}
 
 	public String getTextoIdentificador() {
@@ -425,5 +443,29 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 
 	public void setPastaRelatorioOfertaEDemandaCDIDR(String pastaRelatorioOfertaEDemandaCDIDR) {
 		this.pastaRelatorioOfertaEDemandaCDIDR = pastaRelatorioOfertaEDemandaCDIDR;
+	}
+
+	public String getArquivoFeriados() {
+		return arquivoFeriados;
+	}
+
+	public void setArquivoFeriados(String arquivoFeriados) {
+		this.arquivoFeriados = arquivoFeriados;
+	}
+
+	public String getArquivoControleOfertaDemanda() {
+		return arquivoControleOfertaDemanda;
+	}
+
+	public void setArquivoControleOfertaDemanda(String arquivoControleOfertaDemanda) {
+		this.arquivoControleOfertaDemanda = arquivoControleOfertaDemanda;
+	}
+
+	public String getArquivoControleAbsenteismo() {
+		return arquivoControleAbsenteismo;
+	}
+
+	public void setArquivoControleAbsenteismo(String arquivoControleAbsenteismo) {
+		this.arquivoControleAbsenteismo = arquivoControleAbsenteismo;
 	}
 }

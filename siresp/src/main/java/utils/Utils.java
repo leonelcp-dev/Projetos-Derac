@@ -7,6 +7,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
+import com.ibm.icu.text.RuleBasedNumberFormat;
+
 import net.sourceforge.tess4j.ITesseract;
 import net.sourceforge.tess4j.Tesseract;
 
@@ -177,6 +179,13 @@ public class Utils {
 		}
 		
 		return texto;
+	}
+	
+	public static String numeroPorExtenso(int numero)
+	{
+		RuleBasedNumberFormat rbnf = new RuleBasedNumberFormat(Locale.of("pt", "BR"), RuleBasedNumberFormat.SPELLOUT);
+		
+		return rbnf.format(numero);
 	}
 
 }

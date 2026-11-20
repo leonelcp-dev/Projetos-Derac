@@ -40,7 +40,12 @@ public enum ParametrosArquivoConsolidadoGEFIC {
 	EXTENSAO_ARQUIVO(34, 0, "xlsx", "", ""),
 	
 	NOME_ARQUIVO_CONSOLIDADO_GEFIC_ELETIVAS(35, 0, "GEFIC " + MASCARA_ANO_DINAMICO.getDescricao() + ".xlsx", "", ""),
-	NOME_ARQUIVO_CONSOLIDADO_GEFIC_OPM(36, 0, "GEFIC OPM " + MASCARA_ANO_DINAMICO.getDescricao() + ".xlsx", "", "");
+	NOME_ARQUIVO_CONSOLIDADO_GEFIC_OPM(36, 0, "GEFIC OPM " + MASCARA_ANO_DINAMICO.getDescricao() + ".xlsx", "", ""),
+	
+	TEXTO_NORMALIZADO_CIRURGIA_REALIZADA(37, 0, "REALIZADO", "", ""),
+	TEXTO_NORMALIZADO_CIRURGIA_REALIZADA_COM_URGENCIA(38, 0, "REALIZOU CIRURGIA DE URGÊNCIA", "", ""),
+	INDICE_LINHA_INICIAL_CIRURGIA_REALIZADA(39, 17, "Ajustado de acordo com a linha 18 do arquivo", "", ""),
+	INDICE_LINHA_INICIAL_CIRURGIA_REALIZADA_COM_URGENCIA(40, 30, "Ajustado de acordo com a linha 31 do arquivo", "", "");
 	
 
 	private int idUnico;

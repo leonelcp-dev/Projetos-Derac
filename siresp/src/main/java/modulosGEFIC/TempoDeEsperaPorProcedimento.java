@@ -168,12 +168,20 @@ public class TempoDeEsperaPorProcedimento
     		{
 				entradaNaFila.setTempoMaximoEsperaNumerico(0);
     		}
+   			
+   			try {
+   				entradaNaFila.setTempoMedioEsperaNumerico(Integer.parseInt(entradaNaFila.getTempoMedioEspera()));
+			}catch(Exception e)
+    		{
+				entradaNaFila.setTempoMedioEsperaNumerico(0);
+    		}
     			
     	}
     	
     	Collections.sort(temposEsperaProcedimentoGEFIC, Comparator
     		    .comparing(TempoDeEsperaPorProcedimentoGEFIC::getEstabelecimento)
-    		    .thenComparing(TempoDeEsperaPorProcedimentoGEFIC::getTempoMaximoEsperaNumerico).reversed()
+    		    .thenComparing(TempoDeEsperaPorProcedimentoGEFIC::getTempoMaximoEsperaNumerico, Comparator.reverseOrder())
+    		    .thenComparing(TempoDeEsperaPorProcedimentoGEFIC::getTempoMedioEsperaNumerico, Comparator.reverseOrder())
     		);	
     	
     	ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
@@ -206,7 +214,7 @@ public class TempoDeEsperaPorProcedimento
     	
     	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoTempoDeEsperaPorProcedimentoVazio());
     	
-    	String nome = "Tempos de Espera por Procedimento.xlsx";
+    	String nome = diretoriosCDIDR.getNomeArquivoTemposDeEsperaPorProcedimento();
     	arquivo.renomear(nome);
     	
     	arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.LINHA_INICIAL_ARQUIVO.getIndice());
@@ -234,7 +242,7 @@ public class TempoDeEsperaPorProcedimento
         	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoTempoDeEsperaPorProcedimentoVazio());
         	
         	//nome = "Realizados - " + estabelecimento + ".xlsx";
-        	nome = "Tempos de Espera por Procedimento.xlsx";
+        	nome = diretoriosCDIDR.getNomeArquivoTemposDeEsperaPorProcedimento();
         	arquivo.renomear(nome);
         	
         	arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.LINHA_INICIAL_ARQUIVO.getIndice());

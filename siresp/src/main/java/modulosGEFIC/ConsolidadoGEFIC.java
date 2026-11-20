@@ -236,14 +236,20 @@ public class ConsolidadoGEFIC
     		if(status.getModulo().toUpperCase().equals(ParametrosArquivoConsolidadoGEFIC.TEXTO_CIRURGIA_ELETIVA.getDescricao()))
     		{
     			if(status.getRealizado().equals(ParametrosArquivoConsolidadoGEFIC.TEXTO_SIM.getDescricao()))
+    			{
     				statusRealizadosCirurgiaEletiva.add(status.getStatus());
+    				deParaStatusCirurgiasEletivas.put(status.getStatus(), status.getNormalizado());
+    			}
     			else
     				deParaStatusCirurgiasEletivas.put(status.getStatus(), status.getNormalizado());
     		}
     		else if(status.getModulo().toUpperCase().equals(ParametrosArquivoConsolidadoGEFIC.TEXTO_OPM.getDescricao()))
     		{
     			if(status.getRealizado().equals(ParametrosArquivoConsolidadoGEFIC.TEXTO_SIM.getDescricao()))
+    			{
     				statusRealizadosOPM.add(status.getStatus());
+    				deParaStatusOPM.put(status.getStatus(), status.getNormalizado());
+    			}
     			else
     				deParaStatusOPM.put(status.getStatus(), status.getNormalizado());
     		}
@@ -262,7 +268,7 @@ public class ConsolidadoGEFIC
     	else
     	{
     		atualizarStatusDasSaidasDePacientes(paginaWeb, driver, deParaSiglasEntidades, competencia, statusRealizadosCirurgiaEletiva, deParaStatusCirurgiasEletivas);
-    		atualizarNaoConformidades(competencia);
+    		//atualizarNaoConformidades(competencia);
     	}
 		
 		
@@ -293,10 +299,10 @@ public class ConsolidadoGEFIC
 	
 	private String copiarConsolidadoGEFICParaBancoDeDados(LocalDate data)
 	{
-		String caminhoArquivo = pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoConsolidadoGEFICCirurgiasEletivas().replace(IdentificadoresPastasCompartilhadasCDIDRGEFIC.MASCARA_NOMES_DINAMICOS.getTextoIdentificador(), "" + data.getYear());
-		Arquivo arquivo = new Arquivo(caminhoArquivo, ParametrosArquivoConsolidadoGEFIC.NOME_ARQUIVO_CONSOLIDADO_GEFIC_ELETIVAS.getDescricao().replace(ParametrosArquivoConsolidadoGEFIC.NOME_ARQUIVO_CONSOLIDADO_GEFIC_ELETIVAS.getDescricao(), "" + data.getYear()));
+		String caminhoArquivo = pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getPastaConsolidadoGEFICCirurgiasEletivas();
+		Arquivo arquivo = new Arquivo(caminhoArquivo, ParametrosArquivoConsolidadoGEFIC.NOME_ARQUIVO_CONSOLIDADO_GEFIC_ELETIVAS.getDescricao().replace(ParametrosArquivoConsolidadoGEFIC.MASCARA_ANO_DINAMICO.getDescricao(), "" + data.getYear()));
 		
-		String pastaRelatorioCDIDR = pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getCopiaArquivoConsolidadoGEFICCirurgiasEletivas().replace(IdentificadoresPastasCompartilhadasCDIDRGEFIC.MASCARA_NOMES_DINAMICOS.getTextoIdentificador(), "" + data.getYear());
+		String pastaRelatorioCDIDR = pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getPastaConsolidadoGEFICCopiaCirurgiasEletivas();
 		
 		String nomeArquivo = arquivo.getNomeDoArquivo();
 
@@ -881,6 +887,7 @@ public class ConsolidadoGEFIC
 		
 		HashMap<String, Integer> quantidadeRealizadaPorUnidade = new HashMap<String, Integer>();
 		HashMap<String, Integer> quantidadeCanceladaPorUnidade = new HashMap<String, Integer>();
+		HashMap<String, HashMap<String, Integer>> quantidadeRealizadaPorMotivoPorUnidade = new HashMap<String, HashMap<String, Integer>>();
 		HashMap<String, HashMap<String, Integer>> quantidadeCanceladaPorMotivoPorUnidade = new HashMap<String, HashMap<String, Integer>>();
 		
 		ArrayList<DadoAnaliticoSaidaPacienteGEFIC> casosMotivoOutros = new ArrayList<DadoAnaliticoSaidaPacienteGEFIC>();
@@ -946,6 +953,7 @@ public class ConsolidadoGEFIC
 					int quantidadeRealizada = 0;
 					int quantidadeCancelada = 0; 
 	
+					HashMap<String, Integer> quantidadeRealizadaPorMotivo = new HashMap<String, Integer>();
 					HashMap<String, Integer> quantidadeCanceladaPorMotivo = new HashMap<String, Integer>();
 					
 					for(int linhaExcel = primeiraLinha; linhaExcel <= ultimaLinha; linhaExcel++)
@@ -955,6 +963,22 @@ public class ConsolidadoGEFIC
 						if(statusRealizados.contains(motivoSaida))
 						{
 							quantidadeRealizada++;
+							
+							String motivoSaidaNormalizado = deParaStatus.get(motivoSaida);
+							
+							if(motivoSaidaNormalizado != null)
+							{
+								if(quantidadeRealizadaPorMotivo.containsKey(motivoSaidaNormalizado)) 
+								{
+									int quantidade = quantidadeRealizadaPorMotivo.get(motivoSaidaNormalizado);
+									quantidade++;
+									quantidadeRealizadaPorMotivo.put(motivoSaidaNormalizado, quantidade);
+								}
+								else
+								{
+									quantidadeRealizadaPorMotivo.put(motivoSaidaNormalizado, 1);
+								}
+							}
 						}
 						else
 						{
@@ -997,6 +1021,7 @@ public class ConsolidadoGEFIC
 					
 					quantidadeRealizadaPorUnidade.put(siglaEstabelecimento, quantidadeRealizada);
 					quantidadeCanceladaPorUnidade.put(siglaEstabelecimento, quantidadeCancelada);
+					quantidadeRealizadaPorMotivoPorUnidade.put(siglaEstabelecimento, quantidadeRealizadaPorMotivo);
 					quantidadeCanceladaPorMotivoPorUnidade.put(siglaEstabelecimento, quantidadeCanceladaPorMotivo);
 					
 					arquivo.apagar();
@@ -1007,6 +1032,7 @@ public class ConsolidadoGEFIC
 				{
 					quantidadeRealizadaPorUnidade.put(siglaEstabelecimento, 0);
 					quantidadeCanceladaPorUnidade.put(siglaEstabelecimento, 0);
+					quantidadeRealizadaPorMotivoPorUnidade.put(siglaEstabelecimento, new HashMap<String, Integer>());
 					quantidadeCanceladaPorMotivoPorUnidade.put(siglaEstabelecimento, new HashMap<String, Integer>());
 				}
 			}
@@ -1018,7 +1044,7 @@ public class ConsolidadoGEFIC
 			System.out.println(conteudoCelula);
 		}
 		
-		ArrayList<CelulaExcel> celulasAtendidos = obterCelulasPacienteAtendido(arquivoConsolidado, planilhaRealizado, colunaExcel, quantidadeRealizadaPorUnidade);
+		ArrayList<CelulaExcel> celulasAtendidos = obterCelulasPacienteAtendido(arquivoConsolidado, planilhaRealizado, colunaExcel, quantidadeRealizadaPorUnidade, quantidadeRealizadaPorMotivoPorUnidade);
 		ArrayList<CelulaExcel> celulasCancelados = obterCelulasPacienteCancelado(arquivoConsolidado, planilhaCancelado, colunaExcel, quantidadeCanceladaPorUnidade, quantidadeCanceladaPorMotivoPorUnidade);
 		
 		arquivoConsolidado.forcarCalculos();
@@ -1395,11 +1421,14 @@ public class ConsolidadoGEFIC
 		return "";
 	}
 	
-	private ArrayList<CelulaExcel> obterCelulasPacienteAtendido(AcoesArquivoExcel arquivoConsolidado, String nomePlanilha, int coluna, HashMap<String, Integer> quantidadePorEstabelecimento)
+	private ArrayList<CelulaExcel> obterCelulasPacienteAtendido(AcoesArquivoExcel arquivoConsolidado, String nomePlanilha, int coluna, HashMap<String, Integer> quantidadePorEstabelecimento, HashMap<String, HashMap<String, Integer>> motivosPorEstabelecimento)
 	{
 		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
 		
 		int linhaExcel = ParametrosArquivoConsolidadoGEFIC.INDICE_LINHA_INICIAL_RELATORIOS.getIndice();
+		
+		int diferencaTabelaRealizadosComTotal = ParametrosArquivoConsolidadoGEFIC.INDICE_LINHA_INICIAL_CIRURGIA_REALIZADA.getIndice() - ParametrosArquivoConsolidadoGEFIC.INDICE_LINHA_INICIAL_RELATORIOS.getIndice();
+		int diferencaTabelaRealizadosUrgenciaComTotal = ParametrosArquivoConsolidadoGEFIC.INDICE_LINHA_INICIAL_CIRURGIA_REALIZADA_COM_URGENCIA.getIndice() - ParametrosArquivoConsolidadoGEFIC.INDICE_LINHA_INICIAL_RELATORIOS.getIndice();
 		
 		arquivoConsolidado.abrirPlanilha(nomePlanilha, 0);
 		
@@ -1413,6 +1442,22 @@ public class ConsolidadoGEFIC
 				quantidade = 0;
 
 			celulas.add(new CelulaExcel(linhaExcel, coluna, quantidade, "Integer"));
+			
+			HashMap<String, Integer> motivos = motivosPorEstabelecimento.get(conteudoCelula);
+			
+			System.out.println("Motivos finalizados: ");
+			for(String motivo : motivos.keySet())
+				System.out.println(motivo + ", ");
+			
+			if(motivos.containsKey(ParametrosArquivoConsolidadoGEFIC.TEXTO_NORMALIZADO_CIRURGIA_REALIZADA.getDescricao()))
+				celulas.add(new CelulaExcel(linhaExcel + diferencaTabelaRealizadosComTotal, coluna, motivos.get(ParametrosArquivoConsolidadoGEFIC.TEXTO_NORMALIZADO_CIRURGIA_REALIZADA.getDescricao()), "Integer"));
+			else
+				celulas.add(new CelulaExcel(linhaExcel + diferencaTabelaRealizadosComTotal, coluna, 0, "Integer"));
+			
+			if(motivos.containsKey(ParametrosArquivoConsolidadoGEFIC.TEXTO_NORMALIZADO_CIRURGIA_REALIZADA_COM_URGENCIA.getDescricao()))
+				celulas.add(new CelulaExcel(linhaExcel + diferencaTabelaRealizadosUrgenciaComTotal, coluna, motivos.get(ParametrosArquivoConsolidadoGEFIC.TEXTO_NORMALIZADO_CIRURGIA_REALIZADA_COM_URGENCIA.getDescricao()), "Integer"));
+			else
+				celulas.add(new CelulaExcel(linhaExcel + diferencaTabelaRealizadosUrgenciaComTotal, coluna, 0, "Integer"));
 			
 			linhaExcel++;
 			conteudoCelula = arquivoConsolidado.getValorDaCelulaComoString(linhaExcel, ParametrosArquivoConsolidadoGEFIC.INDICE_COLUNA_INICIAL_RELATORIOS.getIndice(), "").trim();

@@ -34,8 +34,8 @@ public class GerarFilaNominalGEFIC {
 		String nomeUsuario = "C:\\Users\\PMC514991-2";
 		String ambiente = "PRODUCAO";
 		
-		String competenciaString = "11/2026";
-		String dataExecucaoString = "11/11/2026";
+		String competenciaString = "10/2026";
+		String dataExecucaoString = "31/10/2026";
 		
 		FilasNominaisGEFIC filaNominalGEFIC = new FilasNominaisGEFIC(nomeUsuario, ambiente, false);
 		

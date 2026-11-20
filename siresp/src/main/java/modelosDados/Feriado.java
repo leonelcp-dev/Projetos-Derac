@@ -24,7 +24,7 @@ public class Feriado {
     	return feriado;
     }
     
-    public void setPara(String feriado)
+    public void setFeriado(String feriado)
     {
     	this.feriado = feriado;
     }

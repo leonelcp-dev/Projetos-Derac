@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -47,6 +48,7 @@ import dadosGerais.ParametrosArquivoCenso;
 import dadosGerais.ParametrosArquivoDemandaReprimida;
 import dadosGerais.ParametrosArquivoDemandaReprimidaCDR;
 import dadosGerais.ParametrosArquivoDemandaReprimidaRegulada;
+import dadosGerais.ParametrosArquivoFeriado;
 import dadosGerais.ParametrosArquivoFilasNominais;
 import dadosGerais.ParametrosArquivoFilasNominaisRegulada;
 import dadosGerais.ParametrosArquivoMapaDeOfertasOfertasParaDERAC;
@@ -60,6 +62,7 @@ import dadosGerais.ParametrosArquivoOfertas;
 import dadosGerais.ParametrosArquivoOfertasParaBloqueio;
 import dadosGerais.ParametrosArquivoReguladaConsolidado;
 import dadosGerais.ParametrosArquivoSolicitacoesPendentesRegulada;
+import dadosGerais.ParametrosArquivoUrgenciaPlanilhaFichasAssumidas;
 import dadosGerais.ParametrosTabelaAgendaHorarioConsultas;
 import dadosGerais.ParametrosTabelaAgendaHorarioExame;
 import dadosGerais.ParametrosTabelaManutencaoEquipamento;
@@ -82,12 +85,14 @@ import modelosDados.Demanda;
 import modelosDados.ElementoSelecao;
 import modelosDados.EntidadeExecutanteR1;
 import modelosDados.EntradaOfertasParaDERAC;
+import modelosDados.Feriado;
 import modelosDados.NomenclaturaPadronizada;
 import modelosDados.NovasSolicitacoes;
 import modelosDados.NovasSolicitacoesRegulada;
 import modelosDados.OfertaEDemanda;
 import modelosDados.RelacaoOfertasEmBloqueio;
 import modelosDados.SolicitacoesPendentesRegulada;
+import modelosDados.UrgenciaFichasAssumidasRegulador;
 import tratamentoDeArquivos.Arquivo;
 import tratamentoDeArquivos.Pasta;
 
@@ -140,6 +145,63 @@ public class OfertaDemandaDeAcessoR1 {
 	public OfertaDemandaDeAcessoR1()
 	{
 
+	}
+	
+	public String controlarUsoOfertaDemanda()
+	{
+    	ArrayList<Feriado> listaferiados = new ArrayList<>();
+    	
+    	try (FileInputStream in = new FileInputStream(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoFeriados())) {
+    		listaferiados = ExcelBinder.readSheet(in, Feriado.class, ParametrosArquivoFeriado.NOME_PLANILHA_CONSOLIDADA.getDescricao(), ParametrosArquivoFeriado.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
+        }
+		catch(Exception e)
+		{
+			e.printStackTrace();
+			return null;
+			
+		}
+    	ArrayList<LocalDate> feriados = new ArrayList<LocalDate>();
+    	for(Feriado feriado : listaferiados)
+    		feriados.add(LocalDate.parse(feriado.getData(), DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+		
+		
+		LocalDate dataHoje = LocalDate.now();
+		
+		LocalDate dataMaximaMesProcessamentoCompetenciaAnterior = LocalDate.parse("11/" + dataHoje.format(DateTimeFormatter.ofPattern("MM/yyyy")), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		
+		while(dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfWeek().equals(DayOfWeek.SATURDAY) || dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfWeek().equals(DayOfWeek.SUNDAY) || feriados.contains(dataMaximaMesProcessamentoCompetenciaAnterior))
+			dataMaximaMesProcessamentoCompetenciaAnterior.plusDays(1);
+		
+		if(!dataHoje.getDayOfWeek().equals(DayOfWeek.SATURDAY) && !dataHoje.getDayOfWeek().equals(DayOfWeek.SUNDAY) && !feriados.contains(dataHoje))
+		{
+			String competenciaInicial;
+			
+			if(dataHoje.getDayOfMonth() <= dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfMonth())
+			{
+				LocalDate competenciaAnterior = dataMaximaMesProcessamentoCompetenciaAnterior.minusMonths(1);
+				competenciaInicial = competenciaAnterior.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+			else
+			{
+				competenciaInicial = dataHoje.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+			
+			String competenciaFinal;
+			
+			if(dataHoje.getDayOfMonth() <= 18)
+			{
+				LocalDate ultimaCompetencia = dataHoje.plusMonths(1);
+				competenciaFinal = ultimaCompetencia.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+			else
+			{
+				LocalDate ultimaCompetencia = dataHoje.plusMonths(2);
+				competenciaFinal = ultimaCompetencia.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+				
+		}
+		
+		return "";
 	}
 	
 	public String calcularOfertaEDemanda(WebDriver driver, String competenciaInicial, String competenciaFinal, boolean testeNovasSolicitacoes, boolean executarNovasSolicitacoesCDR, boolean executarNovasSolicitacoesRegulada, boolean consolidarNovasSolicitacoesRegulada, boolean executarDemandaReprimida, boolean preencherProdutividade, boolean preencherOfertasParaDERAC, boolean preencherNomenclatura, boolean preencherBloqueio, boolean preencherRecepcao, String ambiente)
@@ -1910,8 +1972,20 @@ public class OfertaDemandaDeAcessoR1 {
 		
 		ArrayList<String> especialidades = new ArrayList<String>();
 		
-		for(String entrada : entradasPorOferta.keySet())
+		for(String entrada : ofertaPorEspecialidade.keySet())
+		{
 			especialidades.add(entrada);
+			System.out.println(entrada);
+		}
+		
+		for(String entrada : entradasPorOferta.keySet())
+		{
+			if(!especialidades.contains(entrada))
+			{
+				especialidades.add(entrada);
+				System.out.println(entrada);
+			}
+		}
 		
 		for(String demanda : demandasPorEspecialidade.keySet())
 			if(!especialidades.contains(demanda))

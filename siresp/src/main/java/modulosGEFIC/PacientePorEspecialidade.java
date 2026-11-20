@@ -204,7 +204,7 @@ public class PacientePorEspecialidade
     	
     	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoPacientePorEspecialidadeVazio());
     	
-    	String nome = "Pacientes por Especialidade.xlsx";
+    	String nome = diretoriosCDIDR.getNomeArquivoPacientesPorEspecialidade();
     	arquivo.renomear(nome);
     	
     	arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICPacientePorEspecialidade.LINHA_INICIAL_ARQUIVO.getIndice());
@@ -232,7 +232,7 @@ public class PacientePorEspecialidade
         	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoPacientePorEspecialidadeVazio());
         	
         	//nome = "Realizados - " + estabelecimento + ".xlsx";
-        	nome = "Pacientes por Especialidade.xlsx";
+        	nome = diretoriosCDIDR.getNomeArquivoPacientesPorEspecialidade();
         	arquivo.renomear(nome);
         	
         	arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICPacientePorEspecialidade.LINHA_INICIAL_ARQUIVO.getIndice());

@@ -254,7 +254,7 @@ public class FilasNominaisGEFIC
     	
     	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoFilaNominalVazio());
     	
-    	String nome = "Realizados.xlsx";
+    	String nome = diretoriosCDIDR.getNomeArquivoGEFICRealizados();
     	arquivo.renomear(nome);
     	
     	arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICFilasRelatorio.LINHA_INICIAL_ARQUIVO.getIndice());
@@ -288,7 +288,7 @@ public class FilasNominaisGEFIC
         	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoFilaNominalVazio());
         	
         	//nome = "Realizados - " + estabelecimento + ".xlsx";
-        	nome = "Realizados.xlsx";
+        	nome = diretoriosCDIDR.getNomeArquivoGEFICRealizados();
         	arquivo.renomear(nome);
         	
         	arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICFilasRelatorio.LINHA_INICIAL_ARQUIVO.getIndice());
