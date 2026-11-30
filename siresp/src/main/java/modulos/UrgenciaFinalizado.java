@@ -35,6 +35,7 @@ import com.sun.jna.platform.win32.ShlObj;
 import dadosGerais.IdentificadoresPaginaWebSIRESP;
 import dadosGerais.IdentificadoresPastasCompartilhadasCDIDRUrgencia;
 import dadosGerais.IdentificadoresPastasCompartilhadasCDTI;
+import dadosGerais.ParametrosArquivoCriteriosCrossCacCmr;
 import dadosGerais.ParametrosArquivoOfertaDemanda;
 import dadosGerais.ParametrosArquivoUrgenciaPlanilhaAguardandoDetalhado;
 import dadosGerais.ParametrosArquivoUrgenciaPlanilhaFichasFinalizadasAssumidasRegulador;
@@ -52,6 +53,7 @@ import interacao_externa.AcoesGeraisPaginaWeb;
 import interacao_externa.ExcelBinder;
 import interacao_externa.AcoesGeraisPaginaWeb.OpenStrategy;
 import modelosDados.CelulaExcel;
+import modelosDados.CriteriosCrossCacCMR;
 import modelosDados.DadosAcumuladosVagaZero;
 import modelosDados.EntidadeExecutanteR1;
 import modelosDados.EntidadeLeito;
@@ -300,6 +302,24 @@ public class UrgenciaFinalizado
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+
+    	HashMap<String, CriteriosCrossCacCMR> criteriosExecutantes = new HashMap<String, CriteriosCrossCacCMR>();
+		ArrayList<CriteriosCrossCacCMR> listaCriteriosExecutantes = new ArrayList<CriteriosCrossCacCMR>();
+    	
+    	System.out.println(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoConsolidadoUrgencia());
+    	
+    	try (FileInputStream in = new FileInputStream(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getNomeArquivoCriteriosExecutante())) {
+    		listaCriteriosExecutantes = ExcelBinder.readSheet(in, CriteriosCrossCacCMR.class, ParametrosArquivoCriteriosCrossCacCmr.NOME_PLANILHA.getDescricao(), ParametrosArquivoCriteriosCrossCacCmr.LINHA_INICIAL_PLANILHA.getIndice() - 1, true);
+        }
+		catch(Exception e)
+		{
+			e.printStackTrace();
+			return null;
+			
+		}
+    	
+    	for(CriteriosCrossCacCMR criterio : listaCriteriosExecutantes)
+    		criteriosExecutantes.put(criterio.getFormaDeResolucao(), criterio);
 		
     	//consolidados urgência
     	ArrayList<UrgenciaFinalizadoAgrupado> listaUrgencias = new ArrayList<UrgenciaFinalizadoAgrupado>();
@@ -324,7 +344,7 @@ public class UrgenciaFinalizado
 			urgencia.setData(normalizarDataParaDiaMesAno(urgencia.getData(), "dd/MM/yyyy"));
 			urgencia.setLinhaExcel(linhaArquivo);
 			
-			urgenciasAgrupadasJaRegistradas.put(urgencia.getData() + urgencia.getSolicitante() + urgencia.getRecurso() + urgencia.getFicha(), urgencia);
+			urgenciasAgrupadasJaRegistradas.put(urgencia.getData() + urgencia.getPeriodo() + urgencia.getSolicitante() + urgencia.getRecurso() + urgencia.getFicha(), urgencia);
 			
 			linhaArquivo++;
 		}
@@ -577,7 +597,7 @@ public class UrgenciaFinalizado
 			
 			System.out.println("Abrindo: " + arquivo.getCaminhoCompleto());
 
-			montarDadosDeUrgenciaFinalizados(arquivo.getCaminhoCompleto(), dataInformada, urgenciasAgrupadas, urgenciasDetalhadas, vagasZero, urgenciasFormaDeResolucao, urgenciasProducaoRegulador, urgenciasFichasAssumidasRegulador);
+			montarDadosDeUrgenciaFinalizados(arquivo.getCaminhoCompleto(), dataInformada, urgenciasAgrupadas, urgenciasDetalhadas, vagasZero, urgenciasFormaDeResolucao, urgenciasProducaoRegulador, urgenciasFichasAssumidasRegulador, criteriosExecutantes);
 			
 			arquivo.apagar();
 		}
@@ -673,7 +693,7 @@ public class UrgenciaFinalizado
 		return intervalos;
 	}
 	
-	private String montarDadosDeUrgenciaFinalizados(String caminhoArquivo, LocalDate dataHoraDeExtracao, HashMap<String, ArrayList<IntervalosUrgencia>> urgenciasAgrupadas, HashMap<String, Integer> urgenciasDetalhadas, HashMap<String, DadosAcumuladosVagaZero> vagasZero, HashMap<String, Integer> urgenciasFormaDeResolucao, HashMap<String, Integer> urgenciasProducaoRegulador, HashMap<String, Integer> urgenciasFichasAssumidasRegulador)
+	private String montarDadosDeUrgenciaFinalizados(String caminhoArquivo, LocalDate dataHoraDeExtracao, HashMap<String, ArrayList<IntervalosUrgencia>> urgenciasAgrupadas, HashMap<String, Integer> urgenciasDetalhadas, HashMap<String, DadosAcumuladosVagaZero> vagasZero, HashMap<String, Integer> urgenciasFormaDeResolucao, HashMap<String, Integer> urgenciasProducaoRegulador, HashMap<String, Integer> urgenciasFichasAssumidasRegulador, HashMap<String, CriteriosCrossCacCMR> criteriosExecutante)
 	{
 		
 		String textoDataFinalizacao = dataHoraDeExtracao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
@@ -690,18 +710,50 @@ public class UrgenciaFinalizado
 
 			for(CSVRecord registro : registros)						
 			{
-				String entidadeExecutante = registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_UNIDADE_EXECUTANTE.getIndice());
+				String formaDeResolucao = registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_FORMA_DE_RESOLUÇÃO.getIndice()).trim();
+				
+				CriteriosCrossCacCMR criterio = criteriosExecutante.get(formaDeResolucao);
+				
+				String entidadeExecutante;
+				if(criterio != null)
+				{
+					if(criterio.getUr2().equals(ParametrosArquivoCriteriosCrossCacCmr.TEXTO_SOLICITANTE_EXECUTANTE.getDescricao()))
+						entidadeExecutante = registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_UNIDADE_SOLICITANTE.getIndice());
+					else if(criterio.getUr2().equals(ParametrosArquivoCriteriosCrossCacCmr.TEXTO_EXECUTANTE_EXECUTANTE.getDescricao()))
+						entidadeExecutante = registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_UNIDADE_EXECUTANTE.getIndice());
+					else
+						entidadeExecutante = "";
+				}
+				else
+					entidadeExecutante = "";
 				
 				//Finalizações por unidade
 				if(entidadesFinalizacaoUrgencia.contains(entidadeExecutante))
 				{
-					String textoMapa = textoDataFinalizacao + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() + 
+					String periodo;
+					
+					LocalDateTime dataHoraSolicitado = LocalDateTime.parse(registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_SOLICITACAO.getIndice()), DateTimeFormatter.ofPattern(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_SOLICITACAO.getFormato()));
+					LocalDateTime dataHoraFinalizado = LocalDateTime.parse(registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_FINALIZACAO.getIndice()), DateTimeFormatter.ofPattern(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_FINALIZACAO.getFormato()));
+					
+					if(dataHoraFinalizado.getHour() >= 1 && dataHoraFinalizado.getHour() < 13)
+						periodo = ParametrosArquivoUrgenciaRelatorioProdutividade.TEXTO_01_07_HORAS.getDescricao();
+					else if(dataHoraFinalizado.getHour() >= 7 && dataHoraFinalizado.getHour() < 13)
+						periodo = ParametrosArquivoUrgenciaRelatorioProdutividade.TEXTO_07_13_HORAS.getDescricao();
+					else if(dataHoraFinalizado.getHour() >= 13 && dataHoraFinalizado.getHour() < 19)
+						periodo = ParametrosArquivoUrgenciaRelatorioProdutividade.TEXTO_13_19_HORAS.getDescricao();
+					else
+						periodo = ParametrosArquivoUrgenciaRelatorioProdutividade.TEXTO_19_01_HORAS.getDescricao();
+					
+					String textoMapa = textoDataFinalizacao + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
+							periodo + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
 							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_UNIDADE_SOLICITANTE.getIndice()).trim() + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
 							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_RECURSO_SOLICITADO_1.getIndice()).trim() + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
 							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_TIPO_DE_FICHA.getIndice()).replace("Ficha ", "").trim();
 					
-					LocalDateTime dataHoraSolicitado = LocalDateTime.parse(registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_SOLICITACAO.getIndice()), DateTimeFormatter.ofPattern(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_SOLICITACAO.getFormato()));
-					LocalDateTime dataHoraFinalizado = LocalDateTime.parse(registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_FINALIZACAO.getIndice()), DateTimeFormatter.ofPattern(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_FINALIZACAO.getFormato()));
+					String textoMapaDetalhado = textoDataFinalizacao + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
+							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_UNIDADE_SOLICITANTE.getIndice()).trim() + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
+							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_RECURSO_SOLICITADO_1.getIndice()).trim() + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
+							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_TIPO_DE_FICHA.getIndice()).replace("Ficha ", "").trim();
 					
 					Duration tempoEntreDatas = Duration.between(dataHoraSolicitado, dataHoraFinalizado);
 					
@@ -724,26 +776,26 @@ public class UrgenciaFinalizado
 						if(horas > intervalo.getInicioIntervalo() && horas <= intervalo.getFinalIntervalo())
 							intervalo.incrementarQuantidade();
 					
-					textoMapa += ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() + horasExatas;
+					textoMapaDetalhado += ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() + horasExatas;
 					
-					if(urgenciasDetalhadas.containsKey(textoMapa))
+					if(urgenciasDetalhadas.containsKey(textoMapaDetalhado))
 					{
-						int quantidade = urgenciasDetalhadas.get(textoMapa);
+						int quantidade = urgenciasDetalhadas.get(textoMapaDetalhado);
 						quantidade++;
-						urgenciasDetalhadas.put(textoMapa, quantidade);
+						urgenciasDetalhadas.put(textoMapaDetalhado, quantidade);
 					}
 					else
 					{
-						urgenciasDetalhadas.put(textoMapa, 1);
+						urgenciasDetalhadas.put(textoMapaDetalhado, 1);
 					}
 				}
 
-				String formaDeResolucao = registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_FORMA_DE_RESOLUÇÃO.getIndice()).trim();
+				formaDeResolucao = registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_FORMA_DE_RESOLUÇÃO.getIndice()).trim();
 				//Vagas Zero
 				if(entidadesVagaZero.contains(entidadeExecutante))
 				{
 					String textoMapa = textoDataFinalizacao + ParametrosArquivoUrgenciaPlanilhaVagaZero.DIVISOR_CAMPOS.getDescricao() + 
-							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_UNIDADE_EXECUTANTE.getIndice()).trim() + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
+							entidadeExecutante.trim() + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
 							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_RECURSO_SOLICITADO_1.getIndice()).trim() + ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao() +
 							registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_TIPO_DE_FICHA.getIndice()).replace("Ficha ", "").trim();
 					
@@ -983,9 +1035,10 @@ public class UrgenciaFinalizado
 			{
 				urgencia = new UrgenciaFinalizadoAgrupado();
 				urgencia.setData(textoDataExtracao);
-				urgencia.setSolicitante(chave.split(ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao())[1]);
-				urgencia.setRecurso(chave.split(ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao())[2]);
-				urgencia.setFicha(chave.split(ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao())[3]);
+				urgencia.setPeriodo(chave.split(ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao())[1]);
+				urgencia.setSolicitante(chave.split(ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao())[2]);
+				urgencia.setRecurso(chave.split(ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao())[3]);
+				urgencia.setFicha(chave.split(ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.DIVISOR_CAMPOS.getDescricao())[4]);
 				
 				linhaArquivo++;
 				linha = linhaArquivo;
@@ -1000,6 +1053,7 @@ public class UrgenciaFinalizado
 			
 			//System.out.println(textoDataExtracao);
 			celulas.add(new CelulaExcel(urgencia.getLinhaExcel(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_DATA.getIndice(), LocalDate.parse(textoDataExtracao, DateTimeFormatter.ofPattern("dd/MM/yyyy")), "Date"));
+			celulas.add(new CelulaExcel(urgencia.getLinhaExcel(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_PERIODO.getIndice(), urgencia.getPeriodo(), "String"));
 			celulas.add(new CelulaExcel(urgencia.getLinhaExcel(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_SOLICITANTE.getIndice(), urgencia.getSolicitante(), "String"));
 			celulas.add(new CelulaExcel(urgencia.getLinhaExcel(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_RECURSO.getIndice(), urgencia.getRecurso(), "String"));
 			celulas.add(new CelulaExcel(urgencia.getLinhaExcel(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_FICHA.getIndice(), urgencia.getFicha(), "String"));
@@ -1587,6 +1641,7 @@ public class UrgenciaFinalizado
 		Collections.sort(listaUrgencias, Comparator
 		    .comparing(UrgenciaFinalizadoAgrupado::getDataOrdenacao).reversed()
 		    .thenComparing(UrgenciaFinalizadoAgrupado::getSolicitante)
+		    .thenComparing(UrgenciaFinalizadoAgrupado::getPeriodo)
 		    .thenComparing(UrgenciaFinalizadoAgrupado::getRecurso)
 		    .thenComparing(UrgenciaFinalizadoAgrupado::getFicha)
 		);		
@@ -1596,6 +1651,7 @@ public class UrgenciaFinalizado
 		for(UrgenciaFinalizadoAgrupado urgencia : listaUrgencias)
 		{
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_DATA.getIndice(), urgencia.getData(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_DATA.getTipo()));
+			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_PERIODO.getIndice(), urgencia.getPeriodo(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_PERIODO.getTipo()));
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_SOLICITANTE.getIndice(), urgencia.getSolicitante(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_SOLICITANTE.getTipo()));
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_RECURSO.getIndice(), urgencia.getRecurso(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_RECURSO.getTipo()));
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_FICHA.getIndice(), urgencia.getFicha(), ParametrosArquivoUrgenciaPlanilhaFinalizadoAgrupado.INDICE_COLUNA_FICHA.getTipo()));

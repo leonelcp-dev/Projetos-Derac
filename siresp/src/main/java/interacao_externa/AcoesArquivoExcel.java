@@ -935,6 +935,9 @@ public class AcoesArquivoExcel {
        {
             // Linha origem (com formatação)
             Row linhaOrigem = planilhaAtiva.getRow(indiceLinhaOrigem); // Ex.: linha 2 (índice 1)
+            if(linhaOrigem == null)
+            	return;
+            
             // Linha destino (onde aplicar formatação)
             Row linhaDestino = planilhaAtiva.getRow(indiceLinhaDestino); // Ex.: linha 6 (índice 5)
             if (linhaDestino == null) {

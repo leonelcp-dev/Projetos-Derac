@@ -20,6 +20,7 @@ import modelosDados.EntidadeCDRNaoRegulada;
 import modelosDados.EntidadesFilaCentralReg;
 import modelosDados.UsuarioFilaCentralReg;
 import modulos.DemandaReprimida;
+import modulosGEFIC.AnaliseTempoDeEsperaPorProcedimento;
 import modulosGEFIC.FilasNominaisGEFIC;
 import modulosGEFIC.PacientePorEspecialidade;
 import modulosGEFIC.TempoDeEsperaPorProcedimento;
@@ -34,8 +35,8 @@ public class GerarFilaNominalGEFIC {
 		String nomeUsuario = "C:\\Users\\PMC514991-2";
 		String ambiente = "PRODUCAO";
 		
-		String competenciaString = "10/2026";
-		String dataExecucaoString = "31/10/2026";
+		String competenciaString = "11/2026";
+		String dataExecucaoString = "27/11/2026";
 		
 		FilasNominaisGEFIC filaNominalGEFIC = new FilasNominaisGEFIC(nomeUsuario, ambiente, false);
 		
@@ -51,5 +52,10 @@ public class GerarFilaNominalGEFIC {
 		
 		tempoDeEsperaPorProcedimento.gerarRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, false);
 		tempoDeEsperaPorProcedimento.gerarRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, true);
+		
+		AnaliseTempoDeEsperaPorProcedimento analiseTempoDeEsperaPorProcedimento = new AnaliseTempoDeEsperaPorProcedimento(nomeUsuario, ambiente, false);
+		
+		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, false);
+		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, true);
 	}
 }

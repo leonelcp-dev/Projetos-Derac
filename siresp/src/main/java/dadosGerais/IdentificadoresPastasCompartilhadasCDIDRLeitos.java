@@ -15,6 +15,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRLeitos {
 	TESTE_PASTA_CONSOLIDADO_LEITOS(9, TESTE_PASTA_LEITOS.getTextoIdentificador()),
 	TESTE_PASTA_CONSOLIDADO_LEITOS_CDIDR(9, TESTE_PASTA_LEITOS.getTextoIdentificador() + "\\Copia"),
 	TESTE_NOME_ARQUIVO_CONSOLIDADO(9, "Consolidado Leitos.xlsx"),
+	TESTE_PASTA_ARQUIVOS_CENS_ANUAL(9, "Leitos\\CENSOS " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador()),
 
 	PROD_PASTA_LEITOS(9, "02. LEITOS"),
 	PROD_PASTA_URGENCIA(9, "03. URGENCIA"),
@@ -25,16 +26,19 @@ public enum IdentificadoresPastasCompartilhadasCDIDRLeitos {
 	PROD_PASTA_CONSOLIDADO_LEITOS(9, PROD_PASTA_LEITOS.getTextoIdentificador() + "\\BANCO DE DADOS\\Base para automatização"),
 	PROD_PASTA_CONSOLIDADO_LEITOS_CDIDR(9, PROD_PASTA_LEITOS.getTextoIdentificador() + "\\BANCO DE DADOS"),
 	PROD_NOME_ARQUIVO_CONSOLIDADO(9, "Consolidado Leitos.xlsx"),
+	PROD_PASTA_ARQUIVOS_CENS_ANUAL(9, "02. LEITOS\\CENSOS SIRESP LEITOS\\CENSOS " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador()),
 
 	TESTE(TESTE_PASTA_LEITOS.getTextoIdentificador(), TESTE_PASTA_URGENCIA.getTextoIdentificador(), TESTE_ARQUIVO_CONSOLIDADO_URGENCIA.getTextoIdentificador(), 
 			TESTE_ARQUIVO_ENTIDADES.getTextoIdentificador(), TESTE_PASTA_ARQUIVOS_CENSO.getTextoIdentificador(), 
 			TESTE_ARQUIVO_DE_PARA_ESPECIALIDADES.getTextoIdentificador(), TESTE_PASTA_CONSOLIDADO_LEITOS.getTextoIdentificador(),
-			TESTE_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador(), TESTE_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador()),
+			TESTE_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador(), TESTE_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador(),
+			TESTE_PASTA_ARQUIVOS_CENS_ANUAL.getTextoIdentificador()),
 	
 	PRODUCAO(PROD_PASTA_LEITOS.getTextoIdentificador(), PROD_PASTA_URGENCIA.getTextoIdentificador(), PROD_ARQUIVO_CONSOLIDADO_URGENCIA.getTextoIdentificador(), 
 			PROD_ARQUIVO_ENTIDADES.getTextoIdentificador(), PROD_PASTA_ARQUIVOS_CENSO.getTextoIdentificador(), 
 			PROD_ARQUIVO_DE_PARA_ESPECIALIDADES.getTextoIdentificador(), PROD_PASTA_CONSOLIDADO_LEITOS.getTextoIdentificador(),
-			PROD_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador(), PROD_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador());
+			PROD_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador(), PROD_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador(),
+			PROD_PASTA_ARQUIVOS_CENS_ANUAL.getTextoIdentificador());
 	
 	private String pastaLeitos;
 	private String pastaUrgencia;
@@ -45,6 +49,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRLeitos {
 	private String pastaConsolidadoLeitos;
 	private String pastaConsolidadoLeitosCDIDR;
 	private String nomeArquivoConsolidado;
+	private String pastaArquivosCensoAnual;
 	
 	private int indice;
 	private String textoIdentificador;
@@ -55,7 +60,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRLeitos {
 		this.textoIdentificador = textoIdentificador;
 	}
 	
-	IdentificadoresPastasCompartilhadasCDIDRLeitos(String pastaLeitos, String pastaUrgencia, String arquivoConsolidadoUrgencia, String arquivoEntidades, String pastaArquivosCenso, String arquivoDeParaEspecialidades, String pastaConsolidadoLeitos, String pastaConsolidadoLeitosCDIDR, String nomeArquivoConsolidado)
+	IdentificadoresPastasCompartilhadasCDIDRLeitos(String pastaLeitos, String pastaUrgencia, String arquivoConsolidadoUrgencia, String arquivoEntidades, String pastaArquivosCenso, String arquivoDeParaEspecialidades, String pastaConsolidadoLeitos, String pastaConsolidadoLeitosCDIDR, String nomeArquivoConsolidado, String pastaArquivosCensoAnual)
 	{
 		this.pastaLeitos = pastaLeitos;
 		this.pastaUrgencia= pastaUrgencia; 
@@ -66,6 +71,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRLeitos {
 		this.pastaConsolidadoLeitos = pastaConsolidadoLeitos;
 		this.pastaConsolidadoLeitosCDIDR = pastaConsolidadoLeitosCDIDR;
 		this.nomeArquivoConsolidado = nomeArquivoConsolidado;
+		this.pastaArquivosCensoAnual = pastaArquivosCensoAnual;
 		
 		System.out.println(this.pastaConsolidadoLeitosCDIDR + " - " + pastaConsolidadoLeitosCDIDR);
 		System.out.println(getPastaConsolidadoLeitosCDIDR());
@@ -157,5 +163,13 @@ public enum IdentificadoresPastasCompartilhadasCDIDRLeitos {
 
 	public void setNomeArquivoConsolidado(String nomeArquivoConsolidado) {
 		this.nomeArquivoConsolidado = nomeArquivoConsolidado;
+	}
+
+	public String getPastaArquivosCensoAnual() {
+		return pastaArquivosCensoAnual;
+	}
+
+	public void setPastaArquivosCensoAnual(String pastaArquivosCensoAnual) {
+		this.pastaArquivosCensoAnual = pastaArquivosCensoAnual;
 	}
 }

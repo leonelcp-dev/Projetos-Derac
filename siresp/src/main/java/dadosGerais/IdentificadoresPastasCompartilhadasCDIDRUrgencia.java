@@ -14,6 +14,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRUrgencia {
 	TESTE_PASTA_CONSOLIDADO_URGENCIA_CDIDR(9, TESTE_PASTA_LEITOS_URGENCIA.getTextoIdentificador() + "\\Copia"),
 	TESTE_PASTA_CONSOLIDADO_LEITOS_CDIDR(9, TESTE_PASTA_LEITOS_URGENCIA.getTextoIdentificador() + "\\Copia"),
 	TESTE_NOME_ARQUIVO_CONSOLIDADO(9, "Consolidado Urgencia.xlsx"),
+	TESTE_NOME_ARQUIVO_CRITERIOS_EXECUTANTE(9, TESTE_PASTA_LEITOS_URGENCIA.getTextoIdentificador() + "\\critérios CROSS CAC CMR.xlsx"),
 
 	PROD_PASTA_LEITOS_URGENCIA(9, "03. URGENCIA"),
 	PROD_ARQUIVO_CONSOLIDADO_URGENCIA(9, PROD_PASTA_LEITOS_URGENCIA.getTextoIdentificador() + "\\BANCO DE DADOS\\Base para automatização\\Consolidado Urgencia.xlsx"),
@@ -23,16 +24,19 @@ public enum IdentificadoresPastasCompartilhadasCDIDRUrgencia {
 	PROD_PASTA_CONSOLIDADO_URGENCIA_CDIDR(9, PROD_PASTA_LEITOS_URGENCIA.getTextoIdentificador() + "\\BANCO DE DADOS"),
 	PROD_PASTA_CONSOLIDADO_LEITOS_CDIDR(9, "\\02. LEITOS\\BANCO DE DADOS"),
 	PROD_NOME_ARQUIVO_CONSOLIDADO(9, "Consolidado Urgencia.xlsx"),
+	PROD_NOME_ARQUIVO_CRITERIOS_EXECUTANTE(9, PROD_PASTA_LEITOS_URGENCIA.getTextoIdentificador() + "\\BANCO DE DADOS\\Base para automatização\\critérios CROSS CAC CMR.xlsx"),
 
 	TESTE(TESTE_PASTA_LEITOS_URGENCIA.getTextoIdentificador(), TESTE_ARQUIVO_CONSOLIDADO_URGENCIA.getTextoIdentificador(), 
 			TESTE_ARQUIVO_ENTIDADES.getTextoIdentificador(), TESTE_PASTA_ARQUIVOS_CENSO.getTextoIdentificador(), 
 			TESTE_PASTA_CONSOLIDADO_URGENCIA.getTextoIdentificador(), TESTE_PASTA_CONSOLIDADO_URGENCIA_CDIDR.getTextoIdentificador(), 
-			TESTE_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador(), TESTE_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador()),
+			TESTE_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador(), TESTE_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador(),
+			TESTE_NOME_ARQUIVO_CRITERIOS_EXECUTANTE.getTextoIdentificador()),
 	
 	PRODUCAO(PROD_PASTA_LEITOS_URGENCIA.getTextoIdentificador(), PROD_ARQUIVO_CONSOLIDADO_URGENCIA.getTextoIdentificador(), 
 			PROD_ARQUIVO_ENTIDADES.getTextoIdentificador(), PROD_PASTA_ARQUIVOS_CENSO.getTextoIdentificador(), 
 			PROD_PASTA_CONSOLIDADO_URGENCIA.getTextoIdentificador(), PROD_PASTA_CONSOLIDADO_URGENCIA_CDIDR.getTextoIdentificador(), 
-			PROD_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador(), PROD_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador());
+			PROD_NOME_ARQUIVO_CONSOLIDADO.getTextoIdentificador(), PROD_PASTA_CONSOLIDADO_LEITOS_CDIDR.getTextoIdentificador(),
+			PROD_NOME_ARQUIVO_CRITERIOS_EXECUTANTE.getTextoIdentificador());
 	
 	private String pastaLeitosUrgencia;
 	private String arquivoConsolidadoUrgencia;
@@ -42,6 +46,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRUrgencia {
 	private String pastaConsolidadoUrgenciaCDIDR;
 	private String pastaConsolidadoLeitosCDIDR;
 	private String nomeArquivoConsolidado;
+	private String nomeArquivoCriteriosExecutante;
 	
 	private int indice;
 	private String textoIdentificador;
@@ -52,7 +57,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRUrgencia {
 		this.textoIdentificador = textoIdentificador;
 	}
 	
-	IdentificadoresPastasCompartilhadasCDIDRUrgencia(String pastaLeitosUrgencia, String arquivoConsolidadoUrgencia, String arquivoEntidades, String pastaArquivosCenso, String pastaConsolidadoUrgencia, String pastaConsolidadoUrgenciaCDIDR, String nomeArquivoConsolidado, String pastaConsolidadoLeitosCDIDR)
+	IdentificadoresPastasCompartilhadasCDIDRUrgencia(String pastaLeitosUrgencia, String arquivoConsolidadoUrgencia, String arquivoEntidades, String pastaArquivosCenso, String pastaConsolidadoUrgencia, String pastaConsolidadoUrgenciaCDIDR, String nomeArquivoConsolidado, String pastaConsolidadoLeitosCDIDR, String nomeArquivoCriteriosExecutante)
 	{
 		this.pastaLeitosUrgencia = pastaLeitosUrgencia;
 		this.arquivoConsolidadoUrgencia = arquivoConsolidadoUrgencia;
@@ -62,6 +67,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDRUrgencia {
 		this.pastaConsolidadoUrgenciaCDIDR = pastaConsolidadoUrgenciaCDIDR;
 		this.nomeArquivoConsolidado = nomeArquivoConsolidado;
 		this.pastaConsolidadoLeitosCDIDR = pastaConsolidadoLeitosCDIDR;
+		this.nomeArquivoCriteriosExecutante = nomeArquivoCriteriosExecutante;
 	}
 
 	public String getTextoIdentificador() {
@@ -142,5 +148,13 @@ public enum IdentificadoresPastasCompartilhadasCDIDRUrgencia {
 
 	public void setPastaConsolidadoLeitosCDIDR(String pastaConsolidadoLeitosCDIDR) {
 		this.pastaConsolidadoLeitosCDIDR = pastaConsolidadoLeitosCDIDR;
+	}
+
+	public String getNomeArquivoCriteriosExecutante() {
+		return nomeArquivoCriteriosExecutante;
+	}
+
+	public void setNomeArquivoCriteriosExecutante(String nomeArquivoCriteriosExecutante) {
+		this.nomeArquivoCriteriosExecutante = nomeArquivoCriteriosExecutante;
 	}
 }

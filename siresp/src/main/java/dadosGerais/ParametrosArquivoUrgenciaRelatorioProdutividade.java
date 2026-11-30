@@ -62,7 +62,11 @@ public enum ParametrosArquivoUrgenciaRelatorioProdutividade {
 	TEXTO_FORMA_RESOLUCAO_ENCAMINHADO_AUTOMATICAMENTE_PAR_REFERENCIA_PACTUADA(48, 0, "ENCAMINHADO AUTOMATICAMENTE PARA REFERÊNCIA PACTUADA", "", ""),
 	TEXTO_FORMA_RESOLUCAO_VAGA_ZERO(49, 0, "VAGA ZERO", "", ""),
 	TEXTO_SES_SP(50, 0, "SES-SP", "", ""),
-	TEXTO_TRACO_VAZIO(51, 0, "-", "", "");
+	TEXTO_TRACO_VAZIO(51, 0, "-", "", ""),
+	TEXTO_07_13_HORAS(52, 0, "07:00 às 13:00", "", ""),
+	TEXTO_13_19_HORAS(53, 0, "13:00 às 19:00", "", ""),
+	TEXTO_01_07_HORAS(54, 0, "01:00 às 07:00", "", ""),
+	TEXTO_19_01_HORAS(55, 0, "19:00 às 01:00", "", "");
 	
 
 	private int idUnico;

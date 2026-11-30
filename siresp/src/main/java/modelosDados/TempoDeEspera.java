@@ -65,7 +65,7 @@ public class TempoDeEspera
 	public int getTempoMedio()
 	{
 		//System.out.println(somaTempos + " " + tempos.size());
-		return (int)Math.ceil(1.0 * somaTempos / tempos.size());
+		return (int)Math.round(1.0 * somaTempos / tempos.size());
 	}
 
 }

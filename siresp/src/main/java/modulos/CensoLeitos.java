@@ -1,14 +1,19 @@
 package modulos;
 
+import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 
 import javax.swing.JOptionPane;
@@ -17,10 +22,17 @@ import javax.swing.text.DateFormatter;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
+import org.apache.commons.csv.DuplicateHeaderMode;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
+import com.sun.jna.platform.win32.Shell32Util;
+import com.sun.jna.platform.win32.ShlObj;
+
 import dadosGerais.IdentificadoresPaginaWebSIRESP;
+import dadosGerais.IdentificadoresPaginaWebSIRESPInicio;
+import dadosGerais.IdentificadoresPastasCompartilhadasCDIDRLeitos;
+import dadosGerais.IdentificadoresPastasCompartilhadasCDTI;
 import dadosGerais.MesesFormatados;
 import dadosGerais.ParametrosArquivoCenso;
 import dadosGerais.ParametrosArquivoMacroCensoPlanilhaControle;
@@ -66,11 +78,111 @@ public class CensoLeitos {
 	private String pastaDownloads;
 	private int execucao10Horas;
 	private int execucaoCompleta;
+	private String pastaBase;
 	private String mesAnoExecucao;
-	private MesesFormatados meses;	
+	private MesesFormatados meses;
+	private String pastaBaseMonitoramentoLeitosCDIDR;
 	private DateTimeFormatter formatoDataCenso;
 	private DateTimeFormatter formatoDataCensoDiario;
 	private ArrayList<Integer> colunasComFormulasNoArquivoCenso;
+	
+	private IdentificadoresPastasCompartilhadasCDIDRLeitos diretoriosCDIDR;
+	
+	public CensoLeitos(String pastaBase, String pastaDownloads, String ambiente)
+	{
+		this.pastaBase = pastaBase;
+		
+		definirPastaCDIDR(ambiente);
+		
+		diretoriosCDIDR = IdentificadoresPastasCompartilhadasCDIDRLeitos.valueOf(ambiente.toUpperCase());
+		
+		LocalDateTime agora = LocalDateTime.now();
+		
+		pastaDestinoArquivos = pastaBaseMonitoramentoLeitosCDIDR + "\\" + diretoriosCDIDR.getPastaArquivosCensoAnual().replaceAll(IdentificadoresPastasCompartilhadasCDIDRLeitos.MASCARA_NOMES_DINAMICOS.getTextoIdentificador(), "" + agora.getYear());
+		
+		this.pastaDownloads = pastaDownloads;
+
+		if(agora.getHour() == IdentificadoresPaginaWebSIRESPInicio.HORARIO_CENSO_ROTINA_COMPLETA.getIndice())
+		{
+			execucao10Horas = 0;
+			execucaoCompleta = 0;
+			rotinaCompleta = "Sim";
+			pastaPrint = "";
+			pastaPrintFormatada = "";
+		}
+		else
+		{
+			execucao10Horas = 1;
+			execucaoCompleta = 1;
+			rotinaCompleta = "Não";
+			pastaPrint = "PRINT 15 e 18h";
+			pastaPrintFormatada = "\\PRINT 15 e 18h\\";
+		}
+	}
+	
+	public CensoLeitos()
+	{
+		pastaBaseMonitoramentoLeitosCDIDR = null;
+	}
+	
+	public String definirPastaCDIDR(String ambiente)
+	{
+		try {
+			
+			String documentos = Shell32Util.getFolderPath(ShlObj.CSIDL_MYDOCUMENTS);
+			
+			Reader reader = null;
+			
+			System.out.println(documentos);
+			
+			if(ambiente.equals("TESTE"))
+			{
+				//reader = new InputStreamReader(new FileInputStream(pastaBase + "\\Documents\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+				reader = new InputStreamReader(new FileInputStream(documentos + "\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+			}
+			else if(ambiente.equals("PRODUCAO"))
+			{
+				reader = new InputStreamReader(new FileInputStream(documentos + "\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+				//reader = new InputStreamReader(new FileInputStream(pastaBase + "\\Documents\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+				//reader = new InputStreamReader(new FileInputStream("parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+			}
+			
+			Thread.sleep(5000);
+			
+			if(reader == null)
+			{
+				JOptionPane.showMessageDialog(null, "Não foi informado o ambiente da execução");
+				return "";
+			}
+			
+			CSVFormat format = CSVFormat.DEFAULT.builder().setDelimiter(';').setQuote('"').setHeader().setSkipHeaderRecord(true).setDuplicateHeaderMode(DuplicateHeaderMode.ALLOW_ALL).build();
+			
+			HashMap<String, String> mapaDePastas = new HashMap<String, String>();
+			
+			Iterable<CSVRecord> registros = format.parse(reader);
+			for(CSVRecord registro : registros)						
+			{
+				mapaDePastas.put(registro.get(0) + registro.get(1), registro.get(2));
+			}
+			
+			if(mapaDePastas.containsKey(ambiente + IdentificadoresPastasCompartilhadasCDIDRLeitos.REFERENCIA_PASTAS_MONITORAMENTO_LEITOS_CDIDR.getTextoIdentificador()))
+				pastaBaseMonitoramentoLeitosCDIDR = pastaBase + "\\" + mapaDePastas.get(ambiente + IdentificadoresPastasCompartilhadasCDIDRLeitos.REFERENCIA_PASTAS_MONITORAMENTO_LEITOS_CDIDR.getTextoIdentificador());
+			else
+			{
+				JOptionPane.showMessageDialog(null, "Não foi identificada a localização da pasta Monitoramento de leitos compartilhada");
+				return "";
+			}
+			
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			
+			JOptionPane.showMessageDialog(null, "Erro ao encontrar o arquivos de parâmetros da pasta");
+			return "";
+		}
+		
+		return "";
+   	}
 
 	public String executarCenso(WebDriver driver, boolean ConsolidarMesEspecifico)
 	{			
@@ -94,45 +206,48 @@ public class CensoLeitos {
 		//definindo a formatação dos meses para permitir que seja possível criar a estrutura das pastas
 		meses = new MesesFormatados();
 		
-		pastaDestinoArquivos = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde se encontram os dados do censo", "Pasta de Destino dos Arquivos", JOptionPane.QUESTION_MESSAGE).trim();
+		if(pastaBaseMonitoramentoLeitosCDIDR == null)
+		{
+			pastaDestinoArquivos = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde se encontram os dados do censo", "Pasta de Destino dos Arquivos", JOptionPane.QUESTION_MESSAGE).trim();
 		
-		if(ConsolidarMesEspecifico)
-		{
-			mesAnoExecucao = JOptionPane.showInputDialog(null, "Insira os dados do mê/ano de processamento (MM/yyyy)", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
-			pastaDownloads = "";
-			execucao10Horas = 0;
-			
-			data = LocalDate.parse("01/" + mesAnoExecucao, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-			mesCompetencia = data.getMonthValue();
-			anoCompetencia = data.getYear();
-		}
-		else
-		{
-			pastaDownloads = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde os downloads são salvos", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
-			execucao10Horas = JOptionPane.showOptionDialog(null, "Favor informar se será realizada a rotina das 10 horas da manhã.", "Tipo de Execução", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, opcoesSimNao, null);
-		}
-		System.out.println(execucaoCompleta);
-		
-		if(execucao10Horas == 0)
-		{
-			execucaoCompleta = JOptionPane.showOptionDialog(null, "Favor informar se será realizada a rotina completa com a execução da macro.", "Tipo de Execução", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, opcoesSimNao, null);
-			
-			if(execucaoCompleta == 0)
+			if(ConsolidarMesEspecifico)
 			{
-				rotinaCompleta = "Sim";
+				mesAnoExecucao = JOptionPane.showInputDialog(null, "Insira os dados do mê/ano de processamento (MM/yyyy)", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
+				pastaDownloads = "";
+				execucao10Horas = 0;
+				
+				data = LocalDate.parse("01/" + mesAnoExecucao, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+				mesCompetencia = data.getMonthValue();
+				anoCompetencia = data.getYear();
+			}
+			else
+			{
+				pastaDownloads = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde os downloads são salvos", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
+				execucao10Horas = JOptionPane.showOptionDialog(null, "Favor informar se será realizada a rotina das 10 horas da manhã.", "Tipo de Execução", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, opcoesSimNao, null);
+			}
+			System.out.println(execucaoCompleta);
+			
+			if(execucao10Horas == 0)
+			{
+				execucaoCompleta = JOptionPane.showOptionDialog(null, "Favor informar se será realizada a rotina completa com a execução da macro.", "Tipo de Execução", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, opcoesSimNao, null);
+				
+				if(execucaoCompleta == 0)
+				{
+					rotinaCompleta = "Sim";
+				}
+				else
+				{
+					rotinaCompleta = "Não";
+				}
+				pastaPrint = "";
+				pastaPrintFormatada = "";
 			}
 			else
 			{
 				rotinaCompleta = "Não";
+				pastaPrint = "PRINT 15 e 18h";
+				pastaPrintFormatada = "\\PRINT 15 e 18h\\";
 			}
-			pastaPrint = "";
-			pastaPrintFormatada = "";
-		}
-		else
-		{
-			rotinaCompleta = "Não";
-			pastaPrint = "PRINT 15 e 18h";
-			pastaPrintFormatada = "\\PRINT 15 e 18h\\";
 		}
 		
 		//definindo entidades para o censo de leitos
@@ -153,7 +268,18 @@ public class CensoLeitos {
 		
 		if(!ConsolidarMesEspecifico)
 		{
-			paginaWeb.clicarMenuUL(driver, 2, IdentificadoresPaginaWebSIRESP.ID_FRAME_MENU.getTextoIdentificador(), IdentificadoresPaginaWebSIRESP.ID_MENU.getTextoIdentificador(), opcoes, OpenStrategy.HOVER);
+			boolean visivel;
+			do
+			{
+				try {
+					Thread.sleep(1000);
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+				
+				visivel = paginaWeb.clicarMenuUL(driver, 2, IdentificadoresPaginaWebSIRESP.ID_FRAME_MENU.getTextoIdentificador(), IdentificadoresPaginaWebSIRESP.ID_MENU.getTextoIdentificador(), opcoes, OpenStrategy.HOVER);;
+			}while(!visivel);
 			
 			paginaWeb.trocarFrame(driver, IdentificadoresPaginaWebSIRESP.ID_FRAME_COMPONENTES.getTextoIdentificador());
 			
@@ -167,7 +293,8 @@ public class CensoLeitos {
 		if(rotinaCompleta.equals("Sim"))
 			consolidarArquivoZero(entidades);
 		
-		JOptionPane.showMessageDialog(null, "Processamento concluído com sucesso!");
+		if(pastaBaseMonitoramentoLeitosCDIDR == null)
+			JOptionPane.showMessageDialog(null, "Processamento concluído com sucesso!");
 		
 		return "";	
 	}

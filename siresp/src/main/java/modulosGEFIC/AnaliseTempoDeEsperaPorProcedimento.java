@@ -134,6 +134,8 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		
 		try
 		{
+			
+			System.out.println(pastaMes);
 			Path pasta = Paths.get(pastaMes);
 	
 			ultimaPasta = Files.list(pasta)
@@ -179,10 +181,11 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		String caminhoPasta = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getRelatoriosFechamento() + "\\" + dataProcessamento.getYear() + "\\" + meses.getMeses().get(dataProcessamento.getMonthValue() - 1).getMesNumero() + " - " + Utils.primeiraMaiuscula(meses.getMeses().get(dataProcessamento.getMonthValue() - 1).getMesDescricao()) + " de " + dataProcessamento.getYear();
 
 		String caminhoPastaMesAnterior = recuperarPastaDaCompetenciaAnterior(dataArquivo);
+		caminhoPasta += "\\" + dataProcessamento.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 		
 		String pastaTipoFila = "";
 		
-		if(caminhoPastaMesAnterior.equals(""))
+		if(!caminhoPastaMesAnterior.equals(""))
 		{
 			HashMap<String, String> deParaNomesEntidades = new HashMap<String, String>();
 			HashMap<String, String> deParaSiglasEntidades = new HashMap<String, String>();   
@@ -229,6 +232,9 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			caminhoPasta += "\\" + pastaTipoFila;
 			caminhoPastaMesAnterior += "\\" + pastaTipoFila;
 			
+			System.out.println(caminhoPasta);
+			System.out.println(caminhoPastaMesAnterior);
+			
 			for(EntidadeGEFIC entidade : entidades)
 			{
 				String arquivoCirurgiasRealizadasAtual = caminhoPasta + "\\" + entidade.getNomeGEFIC() + "\\" + diretoriosCDIDR.getNomeArquivoGEFICRealizados();
@@ -237,162 +243,186 @@ public class AnaliseTempoDeEsperaPorProcedimento
 	
 				//consumindo dados de tempo de espera atual
 				HashMap<String, TempoDeEsperaPorProcedimentoGEFIC> temposDeEsperaAtual = new HashMap<String, TempoDeEsperaPorProcedimentoGEFIC>();
-				ArrayList<TempoDeEsperaPorProcedimentoGEFIC> temposEsperaProcedimentoGEFIC = new ArrayList<TempoDeEsperaPorProcedimentoGEFIC>();		    	
-		    	try (FileInputStream in = new FileInputStream(arquivoTemposDeEsperaAtual)) {
-		    		temposEsperaProcedimentoGEFIC = ExcelBinder.readSheet(in, TempoDeEsperaPorProcedimentoGEFIC.class, 0, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
-		        }
-				catch(Exception e)
+				ArrayList<TempoDeEsperaPorProcedimentoGEFIC> temposEsperaProcedimentoGEFIC = new ArrayList<TempoDeEsperaPorProcedimentoGEFIC>();	
+				
+				Path arquivoCirurgiaAtual = Path.of(arquivoCirurgiasRealizadasAtual);				
+				Path arquivoTempoAtual = Path.of(arquivoTemposDeEsperaAtual);
+				Path arquivoTempoAnterior = Path.of(arquivoTemposDeEsperaAnterior);
+				
+				if(Files.exists(arquivoTempoAnterior))
 				{
-					e.printStackTrace();
-					return null;
-					
-				}
+					if(Files.exists(arquivoTempoAtual))
+					{
+				    	try (FileInputStream in = new FileInputStream(arquivoTemposDeEsperaAtual)) {
+				    		temposEsperaProcedimentoGEFIC = ExcelBinder.readSheet(in, TempoDeEsperaPorProcedimentoGEFIC.class, 0, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
+				        }
+						catch(Exception e)
+						{
+							e.printStackTrace();
+							return null;
+							
+						}
+					}
+					else
+						temposEsperaProcedimentoGEFIC = new ArrayList<TempoDeEsperaPorProcedimentoGEFIC>();
+			    	
+			    	for(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila : temposEsperaProcedimentoGEFIC)
+			    	{
+			    		try {
+			   				entradaNaFila.setTempoDeEspera(Integer.parseInt(entradaNaFila.getTempoMedioEspera()));
+						}catch(Exception e)
+			    		{
+							entradaNaFila.setTempoDeEspera(0);
+			    		}
+			    		
+			    		try {
+			   				entradaNaFila.setPacientesNaFila(Integer.parseInt(entradaNaFila.getQuantidadePacientes()));
+						}catch(Exception e)
+			    		{
+							entradaNaFila.setPacientesNaFila(0);
+			    		}
+	
+			    		temposDeEsperaAtual.put(entradaNaFila.getProcedimento(), entradaNaFila);
+			    	}
+			    	
+			    	//consumindo os dados de tempo de espera da competência anterior
+			    	ArrayList<TempoDeEsperaPorProcedimentoGEFIC> temposEsperaProcedimentoAnterior = new ArrayList<TempoDeEsperaPorProcedimentoGEFIC>();
+			    	if(Files.exists(arquivoTempoAnterior))
+					{    	
+				    	try (FileInputStream in = new FileInputStream(arquivoTemposDeEsperaAnterior)) {
+				    		temposEsperaProcedimentoAnterior = ExcelBinder.readSheet(in, TempoDeEsperaPorProcedimentoGEFIC.class, 0, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
+				        }
+						catch(Exception e)
+						{
+							e.printStackTrace();
+							return null;
+							
+						}
+					}
+			    	else
+			    		temposEsperaProcedimentoAnterior = new ArrayList<TempoDeEsperaPorProcedimentoGEFIC>();
+			    		
+			    	
+			    	//consumindo as cirurgias realizadas atuais
+			    	ArrayList<CirurgiaRealizadaGEFIC> cirurgiasRealizadas = new ArrayList<CirurgiaRealizadaGEFIC>();	
+			    	if(Files.exists(arquivoCirurgiaAtual))
+					{  
+				    	try (FileInputStream in = new FileInputStream(arquivoCirurgiasRealizadasAtual)) {
+				    		cirurgiasRealizadas = ExcelBinder.readSheet(in, CirurgiaRealizadaGEFIC.class, 0, ParametrosArquivoGEFICFilasRelatorio.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
+				        }
+						catch(Exception e)
+						{
+							e.printStackTrace();
+							return null;
+							
+						}
+					}
+			    	else
+			    		cirurgiasRealizadas = new ArrayList<CirurgiaRealizadaGEFIC>();
+			    	
+			    	//consolidando os dados de procedimentos em sequencia da competência anterior com as cirurgias realizadas atuais
 		    	
-		    	for(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila : temposEsperaProcedimentoGEFIC)
-		    	{
-		    		try {
-		   				entradaNaFila.setTempoDeEspera(Integer.parseInt(entradaNaFila.getTempoMedioEspera()));
-					}catch(Exception e)
-		    		{
-						entradaNaFila.setTempoDeEspera(0);
-		    		}
-		    		
-		    		try {
-		   				entradaNaFila.setPacientesNaFila(Integer.parseInt(entradaNaFila.getQuantidadePacientes()));
-					}catch(Exception e)
-		    		{
-						entradaNaFila.setPacientesNaFila(0);
-		    		}
-
-		    		temposDeEsperaAtual.put(entradaNaFila.getProcedimento(), entradaNaFila);
-		    	}
-		    	
-		    	//consumindo os dados de tempo de espera da competência anterior
-		    	ArrayList<TempoDeEsperaPorProcedimentoGEFIC> temposEsperaProcedimentoAnterior = new ArrayList<TempoDeEsperaPorProcedimentoGEFIC>();		    	
-		    	try (FileInputStream in = new FileInputStream(arquivoTemposDeEsperaAnterior)) {
-		    		temposEsperaProcedimentoAnterior = ExcelBinder.readSheet(in, TempoDeEsperaPorProcedimentoGEFIC.class, 0, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
-		        }
-				catch(Exception e)
-				{
-					e.printStackTrace();
-					return null;
-					
-				}
-		    	
-		    	//consumindo as cirurgias realizadas atuais
-		    	ArrayList<CirurgiaRealizadaGEFIC> cirurgiasRealizadas = new ArrayList<CirurgiaRealizadaGEFIC>();		    	
-		    	try (FileInputStream in = new FileInputStream(arquivoCirurgiasRealizadasAtual)) {
-		    		cirurgiasRealizadas = ExcelBinder.readSheet(in, CirurgiaRealizadaGEFIC.class, 0, ParametrosArquivoGEFICFilasRelatorio.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
-		        }
-				catch(Exception e)
-				{
-					e.printStackTrace();
-					return null;
-					
-				}
-		    	
-		    	//consolidando os dados de procedimentos em sequencia da competência anterior com as cirurgias realizadas atuais
-	    	
-		    	for(CirurgiaRealizadaGEFIC cirurgiaRealizada : cirurgiasRealizadas)
-		    	{
-		    		if(temposDeEsperaAtual.containsKey(cirurgiaRealizada.getProcedimento())) 
-		    		{
-		    			TempoDeEsperaPorProcedimentoGEFIC tempoDoProcedimento = temposDeEsperaAtual.get(cirurgiaRealizada.getProcedimento());
-		    			
-		    			tempoDoProcedimento.incrementarProcedimentosRealizados();
-		    			
-		    			int tempoDeEspera = Integer.parseInt(cirurgiaRealizada.getTempoDeEspera());
-		    			
-		    			if(tempoDeEspera >= tempoDoProcedimento.getTempoDeEspera())
-		    				tempoDoProcedimento.incrementarProcedimentosRealizadosNoTempoDeEspera();
-		    		}
-		    	}
-
-		    	
-		    	int quantidadeMaximaDeAnalise = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.QUANTIDADE_MAXIMA_ANALISE.getIndice();
-		    	int quantidadeAnalisada = 1;
-		    	
-		    	ArrayList<CelulaExcel> celulasPlanilhaAnalise = new ArrayList<CelulaExcel>();
-		    	ArrayList<CelulaExcel> celulasPlanilhaCirurgiasRealizadas = new ArrayList<CelulaExcel>();
-		    	ArrayList<CelulaExcel> celulasPlanilhaCirurgiasNaoRealizadas = new ArrayList<CelulaExcel>();
-		    	
-		    	int linhaPlanilhaAnalise = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_ANALISE.getIndice();
-		    	int linhaPlanilhaCirurgiasRealizadas = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice();
-		    	int linhaPlanilhaCirurgiasNaoRealizadas = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice();
-		    	
-		    	int qtdeCirurgiasRealizadasNoTempo = 0;
-		    	int qtdeProcedimentosComCirurgiasRealizadasNoTempo = 0;
-		    	int qtdeProcedimentosSemCirurgiasRealizadasNoTempo = 0;
-		    	
-		    	for(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila : temposEsperaProcedimentoAnterior)
-		    	{
-		    		if(temposDeEsperaAtual.containsKey(entradaNaFila.getProcedimento()))
-		    		{
-		    			TempoDeEsperaPorProcedimentoGEFIC tempoDoProcedimento = temposDeEsperaAtual.get(entradaNaFila.getProcedimento());
-
-		    			entradaNaFila.setProcedimentosRealizados(tempoDoProcedimento.getProcedimentosRealizados());
-		    			entradaNaFila.setRealizadosPorTempoDeEspera(tempoDoProcedimento.getRealizadosPorTempoDeEspera());
-		    			entradaNaFila.setPacientesNaFila(tempoDoProcedimento.getPacientesNaFila());
-		    			entradaNaFila.setTempoDeEspera(tempoDoProcedimento.getTempoDeEspera());
-		    			
-
-		    			if(entradaNaFila.getProcedimentosRealizados() == 0)
-		    			{
-			    			if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
+			    	for(CirurgiaRealizadaGEFIC cirurgiaRealizada : cirurgiasRealizadas)
+			    	{
+			    		if(temposDeEsperaAtual.containsKey(cirurgiaRealizada.getProcedimento())) 
+			    		{
+			    			TempoDeEsperaPorProcedimentoGEFIC tempoDoProcedimento = temposDeEsperaAtual.get(cirurgiaRealizada.getProcedimento());
+			    			
+			    			tempoDoProcedimento.incrementarProcedimentosRealizados();
+			    			
+			    			int tempoDeEspera = Integer.parseInt(cirurgiaRealizada.getTempoDeEspera());
+			    			
+			    			if(tempoDeEspera >= tempoDoProcedimento.getTempoDeEspera())
+			    				tempoDoProcedimento.incrementarProcedimentosRealizadosNoTempoDeEspera();
+			    		}
+			    	}
+	
+			    	
+			    	int quantidadeMaximaDeAnalise = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.QUANTIDADE_MAXIMA_ANALISE.getIndice();
+			    	int quantidadeAnalisada = 1;
+			    	
+			    	ArrayList<CelulaExcel> celulasPlanilhaAnalise = new ArrayList<CelulaExcel>();
+			    	ArrayList<CelulaExcel> celulasPlanilhaCirurgiasRealizadas = new ArrayList<CelulaExcel>();
+			    	ArrayList<CelulaExcel> celulasPlanilhaCirurgiasNaoRealizadas = new ArrayList<CelulaExcel>();
+			    	
+			    	int linhaPlanilhaAnalise = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_ANALISE.getIndice();
+			    	int linhaPlanilhaCirurgiasRealizadas = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice();
+			    	int linhaPlanilhaCirurgiasNaoRealizadas = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice();
+			    	
+			    	int qtdeCirurgiasRealizadasNoTempo = 0;
+			    	int qtdeProcedimentosComCirurgiasRealizadasNoTempo = 0;
+			    	int qtdeProcedimentosSemCirurgiasRealizadasNoTempo = 0;
+			    	
+			    	for(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila : temposEsperaProcedimentoAnterior)
+			    	{
+			    		if(temposDeEsperaAtual.containsKey(entradaNaFila.getProcedimento()))
+			    		{
+			    			TempoDeEsperaPorProcedimentoGEFIC tempoDoProcedimento = temposDeEsperaAtual.get(entradaNaFila.getProcedimento());
+	
+			    			entradaNaFila.setProcedimentosRealizados(tempoDoProcedimento.getProcedimentosRealizados());
+			    			entradaNaFila.setRealizadosPorTempoDeEspera(tempoDoProcedimento.getRealizadosPorTempoDeEspera());
+			    			entradaNaFila.setPacientesNaFila(tempoDoProcedimento.getPacientesNaFila());
+			    			entradaNaFila.setTempoDeEspera(tempoDoProcedimento.getTempoDeEspera());
+			    			
+	
+			    			if(entradaNaFila.getRealizadosPorTempoDeEspera() == 0)
 			    			{
-			    				celulasPlanilhaCirurgiasNaoRealizadas.addAll(criarLinhaCirurgiaNaoRealizada(entradaNaFila, linhaPlanilhaCirurgiasNaoRealizadas));
-			    				qtdeProcedimentosSemCirurgiasRealizadasNoTempo++;
-		    				
-			    				linhaPlanilhaCirurgiasNaoRealizadas++;
+				    			if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
+				    			{
+				    				celulasPlanilhaCirurgiasNaoRealizadas.addAll(criarLinhaCirurgiaNaoRealizada(entradaNaFila, linhaPlanilhaCirurgiasNaoRealizadas, ehOPM));
+				    				qtdeProcedimentosSemCirurgiasRealizadasNoTempo++;
+			    				
+				    				linhaPlanilhaCirurgiasNaoRealizadas++;
+				    			}
 			    			}
-		    			}
-		    			
-		    			if(entradaNaFila.getRealizadosPorTempoDeEspera() > 0)
-		    			{
-		    				if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
+			    			
+			    			if(entradaNaFila.getRealizadosPorTempoDeEspera() > 0)
 			    			{
-		    					celulasPlanilhaCirurgiasNaoRealizadas.addAll(criarLinhaCirurgiaRealizada(entradaNaFila, linhaPlanilhaCirurgiasRealizadas));
-		    					qtdeProcedimentosComCirurgiasRealizadasNoTempo++;
-		    					
-		    					linhaPlanilhaCirurgiasRealizadas++;
+			    				if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
+				    			{
+			    					celulasPlanilhaCirurgiasRealizadas.addAll(criarLinhaCirurgiaRealizada(entradaNaFila, linhaPlanilhaCirurgiasRealizadas, ehOPM));
+			    					qtdeProcedimentosComCirurgiasRealizadasNoTempo++;
+			    					
+			    					linhaPlanilhaCirurgiasRealizadas++;
+				    			}
+			    				
+			    				qtdeCirurgiasRealizadasNoTempo++;
 			    			}
-		    				
-		    				qtdeCirurgiasRealizadasNoTempo++;
-		    			}
-		    		}
-		    		else
-		    		{
-		    			entradaNaFila.setRealizadosPorTempoDeEspera(0);
-		    			entradaNaFila.setProcedimentosRealizados(0);
-		    			entradaNaFila.setPacientesNaFila(0);
-		    			entradaNaFila.setTempoDeEspera(0);
-		    		}
-		    		
-		    		celulasPlanilhaAnalise.addAll(criarLinhaFilaNominal(entradaNaFila, linhaPlanilhaAnalise));
-		    		
-		    		linhaPlanilhaAnalise++;
-		    		quantidadeAnalisada++;
-		    	}
-		    	
-		    	celulasPlanilhaCirurgiasNaoRealizadas.addAll(criarCabecalhoCirurgiaNaoRealizada(qtdeProcedimentosSemCirurgiasRealizadasNoTempo, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice() - 1));
-		    	celulasPlanilhaCirurgiasRealizadas.addAll(criarCabecalhoCirurgiaRealizada(cirurgiasRealizadas.size(), qtdeCirurgiasRealizadasNoTempo, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice() - 1));
-		    	
-		    	String pastaArquivoVazio = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getPastaAutomatizacao();
-		    	Arquivo arquivo = new Arquivo(pastaArquivoVazio, diretoriosCDIDR.getArquivoAnaliseTempoDeEsperaPorProcedimentoVazio());
-		    	
-		    	String destinoArquivo = copiarArquivoVazioParaPastaFilas(arquivo, dataProcessamento, pastaTipoFila, null);
-		    	
-		    	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoAnaliseTempoDeEsperaPorProcedimentoVazio());
-		    	
-		    	String nome = diretoriosCDIDR.getNomeArquivoAnaliseTemposDeEsperaPorProcedimentoString();
-		    	arquivo.renomear(nome);
-		    	
-		    	AcoesArquivoExcel arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_ANALISE.getIndice());
-		    	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_ANALISE.getDescricao(), celulasPlanilhaAnalise, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_ANALISE.getIndice(), null);
-		    	
-		       	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_CIRURGIAS_REALIZADAS.getDescricao(), celulasPlanilhaCirurgiasRealizadas, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice(), null);
-		    	
-		       	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getDescricao(), celulasPlanilhaCirurgiasNaoRealizadas, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice(), null);
+			    		}
+			    		else
+			    		{
+			    			entradaNaFila.setRealizadosPorTempoDeEspera(0);
+			    			entradaNaFila.setProcedimentosRealizados(0);
+			    			entradaNaFila.setPacientesNaFila(0);
+			    			entradaNaFila.setTempoDeEspera(0);
+			    		}
+			    		
+			    		celulasPlanilhaAnalise.addAll(criarLinhaFilaNominal(entradaNaFila, linhaPlanilhaAnalise));
+			    		
+			    		linhaPlanilhaAnalise++;
+			    		quantidadeAnalisada++;
+			    	}
+			    	
+			    	celulasPlanilhaCirurgiasNaoRealizadas.addAll(criarCabecalhoCirurgiaNaoRealizada(qtdeProcedimentosSemCirurgiasRealizadasNoTempo, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice() - 1, ehOPM));
+			    	celulasPlanilhaCirurgiasRealizadas.addAll(criarCabecalhoCirurgiaRealizada(cirurgiasRealizadas.size(), qtdeCirurgiasRealizadasNoTempo, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice() - 1, ehOPM));
+			    	
+			    	String pastaArquivoVazio = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getPastaAutomatizacao();
+			    	Arquivo arquivo = new Arquivo(pastaArquivoVazio, diretoriosCDIDR.getArquivoAnaliseTempoDeEsperaPorProcedimentoVazio());
+			    	
+			    	String destinoArquivo = copiarArquivoVazioParaPastaFilas(arquivo, dataProcessamento, pastaTipoFila, entidade.getNomeGEFIC());
+			    	
+			    	arquivo = new Arquivo(destinoArquivo, diretoriosCDIDR.getArquivoAnaliseTempoDeEsperaPorProcedimentoVazio());
+			    	
+			    	String nome = diretoriosCDIDR.getNomeArquivoAnaliseTemposDeEsperaPorProcedimentoString();
+			    	arquivo.renomear(nome);
+			    	
+			    	AcoesArquivoExcel arquivoExcel = new AcoesArquivoExcel(arquivo.getCaminhoCompleto(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_ANALISE.getIndice());
+			    	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_ANALISE.getDescricao(), celulasPlanilhaAnalise, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_ANALISE.getIndice(), null);
+			    	
+			       	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_CIRURGIAS_REALIZADAS.getDescricao(), celulasPlanilhaCirurgiasRealizadas, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice(), null);
+			    	
+			       	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getDescricao(), celulasPlanilhaCirurgiasNaoRealizadas, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice(), null);
+				}
 			}
 		}
 		
@@ -441,7 +471,7 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		return celulas;
 	}
 	
-	private ArrayList<CelulaExcel> criarLinhaCirurgiaRealizada(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila, int linha)
+	private ArrayList<CelulaExcel> criarLinhaCirurgiaRealizada(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila, int linha, boolean ehOPM)
 	{
 		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
 		
@@ -454,12 +484,17 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_CIRURGIA_REALIZADA_PROCEDIMENTO.getDescricao(), "s");
 		
+		if(ehOPM)
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ENTREGA.getDescricao());
+		else
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIA.getDescricao());
+		
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_CIRURGIAS_REALIZADAS.getIndice(), textoDaLinha, "String"));
 		
 		return celulas;
 	}
 	
-	private ArrayList<CelulaExcel> criarLinhaCirurgiaNaoRealizada(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila, int linha)
+	private ArrayList<CelulaExcel> criarLinhaCirurgiaNaoRealizada(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila, int linha, boolean ehOPM)
 	{
 		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
 		
@@ -472,19 +507,24 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PACIENTES.getDescricao(), "s");
 		
-		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PACIENTES_NA_FILA.getDescricao(), "" + entradaNaFila.getTempoDeEspera());
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_DIAS_DE_ESPERA.getDescricao(), "" + entradaNaFila.getTempoDeEspera());
 		
 		if(entradaNaFila.getTempoDeEspera() == 1)
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO.getDescricao(), "");
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO.getDescricao(), "s");
 		
+		if(ehOPM)
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ENTREGA.getDescricao());
+		else
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIA.getDescricao());
+		
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_CIRURGIAS_NAO_REALIZADAS.getIndice(), textoDaLinha, "String"));
 		
 		return celulas;
 	}
 	
-	private ArrayList<CelulaExcel> criarCabecalhoCirurgiaNaoRealizada(int quantidadeFilas, int linha)
+	private ArrayList<CelulaExcel> criarCabecalhoCirurgiaNaoRealizada(int quantidadeFilas, int linha, boolean ehOPM)
 	{
 		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
 		
@@ -496,12 +536,17 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PROCEDIMENTOS.getDescricao(), "s");
 		
+		if(ehOPM)
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ENTREGA.getDescricao());
+		else
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIA.getDescricao());
+		
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_CIRURGIAS_NAO_REALIZADAS.getIndice(), textoDaLinha, "String"));
 		
 		return celulas;
 	}
 	
-	private ArrayList<CelulaExcel> criarCabecalhoCirurgiaRealizada(int quantidadeRealizada, int quantidadeRealizadaNoTempoDeEspera, int linha)
+	private ArrayList<CelulaExcel> criarCabecalhoCirurgiaRealizada(int quantidadeRealizada, int quantidadeRealizadaNoTempoDeEspera, int linha, boolean ehOPM)
 	{
 		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
 		
@@ -524,6 +569,11 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		DecimalFormat df = new DecimalFormat("0.0");
 		
 		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PORCENTAGEM_REALIZADA.getDescricao(), "" + df.format(porcentagem));
+		
+		if(ehOPM)
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ENTREGA.getDescricao());
+		else
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIA.getDescricao());
 		
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_CIRURGIAS_NAO_REALIZADAS.getIndice(), textoDaLinha, "String"));
 		

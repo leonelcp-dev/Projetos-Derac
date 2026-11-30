@@ -250,8 +250,8 @@ public class InteracaoComSIRESP
     		String pastaDownloads = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde os downloads são salvos", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
         	//urgenciaFinalizado.obterAgrupamentoDeEsperaUrgencia(driver, ambiente, null, pastaBase, pastaDownloads);
         	
-        	LocalDate dataInicial = LocalDate.of(2026, 10, 1);
-        	LocalDate dataFinal = LocalDate.of(2026, 10, 29);
+        	LocalDate dataInicial = LocalDate.of(2026, 01, 02);
+        	LocalDate dataFinal = LocalDate.of(2026, 11, 25);
         	
         	for(LocalDate data = dataInicial; !data.isAfter(dataFinal); data = data.plusDays(1))
         	{

@@ -119,6 +119,11 @@ public class InteracaoComSIRESPPaginaInicial
     	String cpfUsuarioUrgencia = mapaDeAcessos.get("CPF_URGENCIA");
     	String rgUsuarioUrgencia = mapaDeAcessos.get("RG_URGENCIA");
     	
+    	String usuarioLeito = mapaDeAcessos.get("USUARIO_LEITO");
+    	String senhaUsuarioLeito = mapaDeAcessos.get("SENHA_LEITO");
+    	String cpfUsuarioLeito = mapaDeAcessos.get("CPF_LEITO");
+    	String rgUsuarioLeito = mapaDeAcessos.get("RG_LEITO");
+    	
     	//ChromeOptions options = new ChromeOptions();
     	
     	int escolha = -1;
@@ -219,18 +224,20 @@ public class InteracaoComSIRESPPaginaInicial
         
         if(escolha == 0)
         {
-        	boolean consolidarAlgumMes = false;
+        	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
         	
-        	if(args.length > 2)
+        	String pastaBase = "C:\\Users\\" + nomeUsuario;
+        	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	
+        	String retorno;
+        	
+        	driver.get(paginaInicial);
+        	retorno = InteracaoComSIRESPPaginaInicial.acessarModuloLeito(driver, paginaWeb, paginaInicial, usuarioLeito, senhaUsuarioLeito, cpfUsuarioLeito, rgUsuarioLeito, nomeUsuario);
+        	if(retorno.equals(""))
         	{
-        		if(args[2].equals("SIM"))
-        		{
-        			consolidarAlgumMes = true;
-        		}
+		        CensoLeitos censo = new CensoLeitos(pastaBase, pastaDownloads, ambiente);
+		        censo.executarCenso(driver, false);
         	}
-        	
-	        CensoLeitos censo = new CensoLeitos();
-	        censo.executarCenso(driver, consolidarAlgumMes);
         }
         else if(escolha == 1)
         {
@@ -311,10 +318,22 @@ public class InteracaoComSIRESPPaginaInicial
         } 
         else if(escolha == 4)
         {
-        	Absenteismo absenteismo = new Absenteismo();
-        	//absenteismo.verificarAbsenteismo(driver, null, null);
-        	absenteismo.verificarAbsenteismo(driver, null, null);
-        	//absenteismo.parametrizarArquivosVazios(driver);C:\Users\PMC514991-2\Documents\Oferta e Demanda
+        	String pastaBase = "C:\\Users\\" + nomeUsuario;
+        	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	
+        	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
+        	
+        	String retorno;
+        	
+        	driver.get(paginaInicial);
+        	retorno = InteracaoComSIRESPPaginaInicial.acessarModuloAmbulatorial(driver, paginaWeb, paginaInicial, usuarioComum, senhaUsuarioComum, cpfUsuarioComum, rgUsuarioComum, nomeUsuario);
+        	if(retorno.equals(""))
+        	{
+	        	Absenteismo absenteismo = new Absenteismo();
+	        	//absenteismo.verificarAbsenteismo(driver, null, null);
+	        	absenteismo.verificarAbsenteismo(driver, null, null);
+	        	//absenteismo.parametrizarArquivosVazios(driver);
+        	}
         }
         else if(escolha == 5)
         {
@@ -335,20 +354,30 @@ public class InteracaoComSIRESPPaginaInicial
         {
         	LocalDate hoje = LocalDate.now();
         	
-        	
-        	
         	String pastaBase = "C:\\Users\\" + nomeUsuario;
         	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
         	
-        	OfertaDemandaDeAcessoR1 ofertaDemanda = new OfertaDemandaDeAcessoR1(pastaBase, ambiente);
-        	//ofertaDemanda.calcularOfertaEDemanda(driver, "05/2026", "05/2026", false, false, false, false, false, false, true, false, false, false, ambiente);
-        	//ofertaDemanda.calcularOfertaEDemanda(driver, "05/2026", "05/2026", true, true, true, true, true, false, false, false, false, false, ambiente);
+        	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
         	
-        	//diário
-        	ofertaDemanda.calcularOfertaEDemanda(driver, null, null, false, true, true, false, true, true, true, true, true, true, ambiente);
+        	String retorno;
         	
-        	//consolidação de novas demandas regulada
-        	//ofertaDemanda.calcularOfertaEDemanda(driver, null, null, false, true, true, true, true, true, true, true, true, true, ambiente);
+        	driver.get(paginaInicial);
+        	retorno = InteracaoComSIRESPPaginaInicial.acessarModuloAmbulatorial(driver, paginaWeb, paginaInicial, usuarioComum, senhaUsuarioComum, cpfUsuarioComum, rgUsuarioComum, nomeUsuario);
+        	if(retorno.equals(""))
+        	{
+	        	OfertaDemandaDeAcessoR1 ofertaDemanda = new OfertaDemandaDeAcessoR1(pastaBase, pastaDownloads, ambiente);
+	        	
+	        	//diário
+	        	String competencias = ofertaDemanda.controlarUsoOfertaDemanda(hoje);
+	        	
+	        	if(competencias.equals(""))
+	        		System.out.println("Sem execução na data de hoje");
+	        	else
+	        	{
+	        		String[] periodo = competencias.split("-");
+	        		ofertaDemanda.calcularOfertaEDemanda(driver, periodo[0], periodo[1], false, true, true, false, true, true, true, true, true, true, ambiente);
+	        	}	        	
+        	}
         }
         
         else if(escolha == 9)
@@ -511,6 +540,54 @@ public class InteracaoComSIRESPPaginaInicial
 			e.printStackTrace();
 		}
 		InteracaoComSIRESPPaginaInicial.validarDocumento(driver, paginaWeb);
+		
+		return "";
+    }
+    
+    public static String acessarModuloLeito(WebDriver driver, AcoesGeraisPaginaWeb paginaWeb, String paginaInicial, String login, String senha, String cpf, String rg, String nomeUsuario)
+    {
+    	String destinoImagem = "C:\\Users\\" + nomeUsuario + "\\Downloads\\imagem.png";
+    	InteracaoComSIRESPPaginaInicial.CPF = cpf;
+    	InteracaoComSIRESPPaginaInicial.RG = rg;
+	    
+		XpathModulo = IdentificadoresPaginaWebSIRESPInicio.XPATH_MODULO_LEITOS.getTextoIdentificador();
+    	IdLogin = IdentificadoresPaginaWebSIRESPInicio.ID_TEXTO_LOGIN_LEITO.getTextoIdentificador();
+    	IdSenha = IdentificadoresPaginaWebSIRESPInicio.ID_TEXTO_SENHA_LEITO.getTextoIdentificador();
+    	idImagemCaptcha = IdentificadoresPaginaWebSIRESPInicio.ID_IMAGEM_CAPTCHA_LEITO.getTextoIdentificador();
+    	IdTextoCaptcha = IdentificadoresPaginaWebSIRESPInicio.ID_TEXTO_CAPTCHA_LEITO.getTextoIdentificador();
+    	IdBotaoEntrar = IdentificadoresPaginaWebSIRESPInicio.ID_BOTAO_ENTRAR_LEITO.getTextoIdentificador();
+    	
+		String retorno = InteracaoComSIRESPPaginaInicial.autenticarNoSistema(driver, paginaWeb, "", destinoImagem, login, senha);
+		
+		while(!retorno.equals(""))
+		{
+			driver.get(paginaInicial);
+			retorno = InteracaoComSIRESPPaginaInicial.autenticarNoSistema(driver, paginaWeb, "", destinoImagem, login, senha);
+		}
+		
+		try {
+			Thread.sleep(1000);
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		paginaWeb.trocarFrame(driver, IdentificadoresPaginaWebSIRESP.ID_FRAME_MENU.getTextoIdentificador());	
+		
+		//retorno = InteracaoComSIRESPPaginaInicial.acessarUnidadeCentralRegMunicipal(driver, paginaWeb);
+		
+//		if(retorno.equals(""))
+//			paginaWeb.voltarAoFramePai(driver);
+//		
+//		try {
+//			Thread.sleep(1000);
+//		} catch (InterruptedException e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
+		InteracaoComSIRESPPaginaInicial.validarDocumento(driver, paginaWeb);
+		
+		paginaWeb.voltarAoFramePai(driver);
 		
 		return "";
     }

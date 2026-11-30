@@ -13,11 +13,11 @@ public enum IdentificadoresPaginaWebSIRESPInicio {
 	ID_IMAGEM_CAPTCHA_URGENCIA(0, "captcha_1"),
 	ID_BOTAO_ENTRAR_URGENCIA(0, "btn_entrar_1"),
 	
-	ID_TEXTO_LOGIN_LEITO(0, "usuario_1"),
-	ID_TEXTO_SENHA_LEITO(0, "senha_1"),
-	ID_TEXTO_CAPTCHA_LEITO(0, "txt_captcha_1"),
-	ID_IMAGEM_CAPTCHA_LEITO(0, "captcha_1"),
-	ID_BOTAO_ENTRAR_LEITO(0, "btn_entrar_1"),
+	ID_TEXTO_LOGIN_LEITO(0, "usuario_3"),
+	ID_TEXTO_SENHA_LEITO(0, "senha_3"),
+	ID_TEXTO_CAPTCHA_LEITO(0, "txt_captcha_3"),
+	ID_IMAGEM_CAPTCHA_LEITO(0, "captcha_3"),
+	ID_BOTAO_ENTRAR_LEITO(0, "btn_entrar_3"),
 	
 	ID_TEXTO_LOGIN_AMBULATORIAL(0, "usuario_4"),
 	ID_TEXTO_SENHA_AMBULATORIAL(0, "senha_4"),
@@ -46,7 +46,9 @@ public enum IdentificadoresPaginaWebSIRESPInicio {
 	XPATH_BOTAO_FECHAR(0, "/html/body/form/table/tbody/tr[2]/td/table/tbody/tr/td/table[1]/tbody/tr/td[5]/a"),
 	XPATH_UNIDADE_AUTENTICADA(0, "/html/body/form/table/tbody/tr[1]/td/table/tbody/tr[2]/td[1]/table/tbody/tr/td[5]"),
 	XPATH_CAIXA_OPCOES_UNIDADES(0, "/html/body/form/table/tbody"),
-	XPATH_TEXTO_DIGITOS_DOCUMENTOS(0, "/html/body/form/table/tbody/tr[3]/td/table[2]/tbody/tr[1]/td/table/tbody/tr/td/table/tbody/tr/td[3]/table/tbody/tr/td/table/tbody/tr/td[1]/input[1]");
+	XPATH_TEXTO_DIGITOS_DOCUMENTOS(0, "/html/body/form/table/tbody/tr[3]/td/table[2]/tbody/tr[1]/td/table/tbody/tr/td/table/tbody/tr/td[3]/table/tbody/tr/td/table/tbody/tr/td[1]/input[1]"),
+	
+	HORARIO_CENSO_ROTINA_COMPLETA(10, "Horário combinado para a execução da rotina completa do censo de leitos");
 	
 	
 		

@@ -7,6 +7,9 @@ public class UrgenciaFinalizadoAgrupado
 	
 	private String dataOrdenacao;
 	
+	@ExcelColumn(header = "Período")
+	private String periodo;
+	
 	@ExcelColumn(header = "Solicitante")
 	private String solicitante;
 	
@@ -252,6 +255,14 @@ public class UrgenciaFinalizadoAgrupado
 
 	public void setDataOrdenacao(String dataOrdenacao) {
 		this.dataOrdenacao = dataOrdenacao;
+	}
+
+	public String getPeriodo() {
+		return periodo;
+	}
+
+	public void setPeriodo(String periodo) {
+		this.periodo = periodo;
 	}
 	
 }

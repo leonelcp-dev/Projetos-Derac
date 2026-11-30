@@ -287,8 +287,15 @@ public class TempoDeEsperaPorProcedimento
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_SUBESPECIALIDADE.getIndice(), entradaNaFila.getSubespecialidade(), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_SUBESPECIALIDADE.getTipo()));
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_PROCEDIMENTO.getIndice(), entradaNaFila.getProcedimento(), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_PROCEDIMENTO.getTipo()));
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_QUANTIDADE_PACIENTES.getIndice(), Integer.parseInt(entradaNaFila.getQuantidadePacientes()), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_QUANTIDADE_PACIENTES.getTipo()));
-		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getIndice(), Integer.parseInt(entradaNaFila.getTempoMedioEspera()), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getTipo()));
-		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getIndice(), Integer.parseInt(entradaNaFila.getTempoMaximoEspera()), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getTipo()));
+		if(entradaNaFila.getTempoMedioEspera().equals("-"))
+			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getIndice(), 0, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getTipo()));
+		else
+			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getIndice(), Integer.parseInt(entradaNaFila.getTempoMedioEspera()), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getTipo()));
+		
+		if(entradaNaFila.getTempoMaximoEspera().equals("-"))
+			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getIndice(), 0, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getTipo()));
+		else
+			celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getIndice(), Integer.parseInt(entradaNaFila.getTempoMaximoEspera()), ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getTipo()));
 		
 		return celulas;
 	}

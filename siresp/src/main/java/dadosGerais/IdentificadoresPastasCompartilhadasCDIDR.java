@@ -40,11 +40,11 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 	TESTE_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR(13, "Oferta e Demanda"),
 	TESTE_ARQUIVO_FERIADOS(13, "Oferta e Demanda\\Feriados.xlsx"),
 	TESTE_ARQUIVO_CONTROLE_OFERTA_DEMANDA(13, "Oferta e Demanda\\Controle Oferta Demanda.xlsx"),
-	TESTE_ARQUIVO_CONTROLE_ABSENTEISMO(13, "Oferta e Demanda\\Controle Absenteismo.xlsx"),	
+	TESTE_ARQUIVO_CONTROLE_ABSENTEISMO(13, "Oferta e Demanda\\Controle Absenteismo.xlsx"),
 	
 
 	PROD_PASTA_FILAS_NOMINAIS(0, "FILAS NOMINAIS - UNIDADES"),
-	PROD_PASTA_ABSENTEISMO(1, "03 - ABSENTEÍSMO POR UNIDADE SOLICITANTE"),
+	PROD_PASTA_ABSENTEISMO(1, "01. AMBULATORIAL\\03 - ABSENTEÍSMO POR UNIDADE SOLICITANTE"),
 	PROD_PASTA_FILA_UNICA_PARA_IMPORTACAO(2, "Fila Unica"),
 	PROD_PASTA_ARQUIVOS_PARA_IMPORTACAO(3, "Importacao"),
 	PROD_PASTA_CENSO_DIARIO(4, "Leitos"),
@@ -72,9 +72,9 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 	PROD_PASTA_ARQUIVOS_PARA_AUTOMATIZACAO(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda"),
 	PROD_NOME_ARQUIVO_UNIDADES_DEMANDA_REPRIMIDA(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Demanda Reprimida\\entidadesParaDemandaReprimida.csv"),
 	PROD_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR(13, "01 - BANCO DE DADOS\\Oferta e Demanda"),
-	PROD_ARQUIVO_FERIADOS(13, "01 - BANCO DE DADOS\\Oferta e Demanda\\Feriados.xlsx"),
-	PROD_ARQUIVO_CONTROLE_OFERTA_DEMANDA(13, "01 - BANCO DE DADOS\\Oferta e Demanda\\Controle Oferta Demanda.xlsx"),
-	PROD_ARQUIVO_CONTROLE_ABSENTEISMO(13, "01 - BANCO DE DADOS\\Oferta e Demanda\\Controle Absenteismo.xlsx"),
+	PROD_ARQUIVO_FERIADOS(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda\\Feriados.xlsx"),
+	PROD_ARQUIVO_CONTROLE_OFERTA_DEMANDA(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda\\Controle Oferta Demanda.xlsx"),
+	PROD_ARQUIVO_CONTROLE_ABSENTEISMO(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda\\Controle Absenteismo.xlsx"),
 	
 	TESTE(TESTE_PASTA_FILAS_NOMINAIS.getTextoIdentificador(),
 			TESTE_PASTA_ABSENTEISMO.getTextoIdentificador(),

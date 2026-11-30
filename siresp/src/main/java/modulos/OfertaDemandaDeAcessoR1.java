@@ -45,6 +45,7 @@ import dadosGerais.IdentificadoresPastasCompartilhadasCDTI;
 import dadosGerais.MesesFormatados;
 import dadosGerais.ParametrosArquivoAgendamentosPendentesRegulada;
 import dadosGerais.ParametrosArquivoCenso;
+import dadosGerais.ParametrosArquivoControleAbsenteismo;
 import dadosGerais.ParametrosArquivoDemandaReprimida;
 import dadosGerais.ParametrosArquivoDemandaReprimidaCDR;
 import dadosGerais.ParametrosArquivoDemandaReprimidaRegulada;
@@ -134,106 +135,24 @@ public class OfertaDemandaDeAcessoR1 {
 	private IdentificadoresPastasCompartilhadasCDRA diretoriosCDRA;
 	private IdentificadoresPastasCompartilhadasCDTI diretoriosCDTI;
 
-	public OfertaDemandaDeAcessoR1(String pastaBase, String ambiente)
+	public OfertaDemandaDeAcessoR1(String pastaBase, String pastaDownloads, String ambiente)
 	{
 		diretoriosCDIDR = IdentificadoresPastasCompartilhadasCDIDR.valueOf(ambiente);
 		this.pastaBase = pastaBase;
-		this.pastaDownloads = pastaBase + "\\Downloads";
+		this.pastaDownloads = pastaDownloads;
+		
+		definirDiretoriosCDIDR(ambiente);
 	}
 	
 	
 	public OfertaDemandaDeAcessoR1()
 	{
-
+		pastaBase = null;
+		pastaDownloads = null;
 	}
 	
-	public String controlarUsoOfertaDemanda()
+	private String definirDiretoriosCDIDR(String ambiente)
 	{
-    	ArrayList<Feriado> listaferiados = new ArrayList<>();
-    	
-    	try (FileInputStream in = new FileInputStream(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoFeriados())) {
-    		listaferiados = ExcelBinder.readSheet(in, Feriado.class, ParametrosArquivoFeriado.NOME_PLANILHA_CONSOLIDADA.getDescricao(), ParametrosArquivoFeriado.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
-        }
-		catch(Exception e)
-		{
-			e.printStackTrace();
-			return null;
-			
-		}
-    	ArrayList<LocalDate> feriados = new ArrayList<LocalDate>();
-    	for(Feriado feriado : listaferiados)
-    		feriados.add(LocalDate.parse(feriado.getData(), DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-		
-		
-		LocalDate dataHoje = LocalDate.now();
-		
-		LocalDate dataMaximaMesProcessamentoCompetenciaAnterior = LocalDate.parse("11/" + dataHoje.format(DateTimeFormatter.ofPattern("MM/yyyy")), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-		
-		while(dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfWeek().equals(DayOfWeek.SATURDAY) || dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfWeek().equals(DayOfWeek.SUNDAY) || feriados.contains(dataMaximaMesProcessamentoCompetenciaAnterior))
-			dataMaximaMesProcessamentoCompetenciaAnterior.plusDays(1);
-		
-		if(!dataHoje.getDayOfWeek().equals(DayOfWeek.SATURDAY) && !dataHoje.getDayOfWeek().equals(DayOfWeek.SUNDAY) && !feriados.contains(dataHoje))
-		{
-			String competenciaInicial;
-			
-			if(dataHoje.getDayOfMonth() <= dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfMonth())
-			{
-				LocalDate competenciaAnterior = dataMaximaMesProcessamentoCompetenciaAnterior.minusMonths(1);
-				competenciaInicial = competenciaAnterior.format(DateTimeFormatter.ofPattern("MM/yyyy"));
-			}
-			else
-			{
-				competenciaInicial = dataHoje.format(DateTimeFormatter.ofPattern("MM/yyyy"));
-			}
-			
-			String competenciaFinal;
-			
-			if(dataHoje.getDayOfMonth() <= 18)
-			{
-				LocalDate ultimaCompetencia = dataHoje.plusMonths(1);
-				competenciaFinal = ultimaCompetencia.format(DateTimeFormatter.ofPattern("MM/yyyy"));
-			}
-			else
-			{
-				LocalDate ultimaCompetencia = dataHoje.plusMonths(2);
-				competenciaFinal = ultimaCompetencia.format(DateTimeFormatter.ofPattern("MM/yyyy"));
-			}
-				
-		}
-		
-		return "";
-	}
-	
-	public String calcularOfertaEDemanda(WebDriver driver, String competenciaInicial, String competenciaFinal, boolean testeNovasSolicitacoes, boolean executarNovasSolicitacoesCDR, boolean executarNovasSolicitacoesRegulada, boolean consolidarNovasSolicitacoesRegulada, boolean executarDemandaReprimida, boolean preencherProdutividade, boolean preencherOfertasParaDERAC, boolean preencherNomenclatura, boolean preencherBloqueio, boolean preencherRecepcao, String ambiente)
-	{			
-		System.out.println("Versão POI: " +
-			    org.apache.poi.Version.getVersion()
-			);
-
-		formatoDataPaginaWeb = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-		formatoDataArquivo = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-				
-		diretoriosCDIDR = IdentificadoresPastasCompartilhadasCDIDR.valueOf(ambiente.toUpperCase());
-		diretoriosCDRA = IdentificadoresPastasCompartilhadasCDRA.valueOf(ambiente.toUpperCase());
-		diretoriosCDTI = IdentificadoresPastasCompartilhadasCDTI.valueOf(ambiente.toUpperCase());
-		
-		AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
-		
-		//definindo a formatação dos meses para permitir que seja possível criar a estrutura das pastas
-		meses = new MesesFormatados();
-		
-		String[] opcoesRotina = {"Executar rotina completa", "Executar apenas consolidação"}; 
-        int escolhaRotina = JOptionPane.showOptionDialog( null, "O que deseja fazer?", "Rotinas", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoesRotina, opcoesRotina[0] );
-        
-		pastaBase = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta compartilhada", "Pasta de Destino dos Arquivos", JOptionPane.QUESTION_MESSAGE).trim();
-		pastaDownloads = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde os downloads são salvos", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
-		
-		if(competenciaInicial == null || competenciaFinal == null)
-		{
-			competenciaInicial = JOptionPane.showInputDialog(null, "Insira os dados do mês/ano do início do processamento (MM/yyyy)", "Competência Inicial", JOptionPane.QUESTION_MESSAGE).trim();
-			competenciaFinal = JOptionPane.showInputDialog(null, "Insira os dados do mês/ano do final do processamento (MM/yyyy)", "Competência Final", JOptionPane.QUESTION_MESSAGE).trim();
-		}
-		
 		try {
 			
 			String documentos = Shell32Util.getFolderPath(ShlObj.CSIDL_MYDOCUMENTS);
@@ -309,6 +228,117 @@ public class OfertaDemandaDeAcessoR1 {
 			JOptionPane.showMessageDialog(null, "Erro ao encontrar o arquivos de parâmetros da pasta");
 			return "";
 		}
+		
+		return "";
+	}
+	
+	public String controlarUsoOfertaDemanda(LocalDate dataHoje)
+	{
+    	ArrayList<Feriado> listaferiados = new ArrayList<>();
+    	
+    	try (FileInputStream in = new FileInputStream(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoFeriados())) {
+    		listaferiados = ExcelBinder.readSheet(in, Feriado.class, ParametrosArquivoFeriado.NOME_PLANILHA_CONSOLIDADA.getDescricao(), ParametrosArquivoFeriado.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
+        }
+		catch(Exception e)
+		{
+			e.printStackTrace();
+			return null;
+			
+		}
+    	ArrayList<LocalDate> feriados = new ArrayList<LocalDate>();
+    	for(Feriado feriado : listaferiados)
+    		feriados.add(LocalDate.parse(feriado.getData(), DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+		
+		
+		LocalDate dataMaximaMesProcessamentoCompetenciaAnterior = LocalDate.parse("11/" + dataHoje.format(DateTimeFormatter.ofPattern("MM/yyyy")), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		
+		while(dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfWeek().equals(DayOfWeek.SATURDAY) || dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfWeek().equals(DayOfWeek.SUNDAY) || feriados.contains(dataMaximaMesProcessamentoCompetenciaAnterior))
+			dataMaximaMesProcessamentoCompetenciaAnterior = dataMaximaMesProcessamentoCompetenciaAnterior.plusDays(1);
+		
+		String competenciaInicial = "";
+		String competenciaFinal = "";
+		
+		if(!dataHoje.getDayOfWeek().equals(DayOfWeek.SATURDAY) && !dataHoje.getDayOfWeek().equals(DayOfWeek.SUNDAY) && !feriados.contains(dataHoje))
+		{
+			
+			
+			if(dataHoje.getDayOfMonth() <= dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfMonth())
+			{
+				LocalDate competenciaAnterior = dataMaximaMesProcessamentoCompetenciaAnterior.minusMonths(1);
+				competenciaInicial = competenciaAnterior.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+			else
+			{
+				competenciaInicial = dataHoje.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+			
+			
+			
+			if(dataHoje.getDayOfMonth() < 18)
+			{
+				LocalDate ultimaCompetencia = dataHoje.plusMonths(1);
+				competenciaFinal = ultimaCompetencia.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+			else
+			{
+				LocalDate ultimaCompetencia = dataHoje.plusMonths(2);
+				competenciaFinal = ultimaCompetencia.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+			}
+				
+		}
+		
+		System.out.println("de: " + competenciaInicial);
+		System.out.println("Até: " + competenciaFinal);
+		
+		if(competenciaInicial.equals("") || competenciaFinal.equals(""))
+			return "";
+		else
+			return competenciaInicial + "-" + competenciaFinal;
+	}
+	
+	public String calcularOfertaEDemanda(WebDriver driver, String competenciaInicial, String competenciaFinal, boolean testeNovasSolicitacoes, boolean executarNovasSolicitacoesCDR, boolean executarNovasSolicitacoesRegulada, boolean consolidarNovasSolicitacoesRegulada, boolean executarDemandaReprimida, boolean preencherProdutividade, boolean preencherOfertasParaDERAC, boolean preencherNomenclatura, boolean preencherBloqueio, boolean preencherRecepcao, String ambiente)
+	{			
+		System.out.println("Versão POI: " +
+			    org.apache.poi.Version.getVersion()
+			);
+
+		boolean execucaoAutomatica = false;
+		
+		formatoDataPaginaWeb = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+		formatoDataArquivo = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+				
+		diretoriosCDIDR = IdentificadoresPastasCompartilhadasCDIDR.valueOf(ambiente.toUpperCase());
+		diretoriosCDRA = IdentificadoresPastasCompartilhadasCDRA.valueOf(ambiente.toUpperCase());
+		diretoriosCDTI = IdentificadoresPastasCompartilhadasCDTI.valueOf(ambiente.toUpperCase());
+		
+		AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
+		
+		//definindo a formatação dos meses para permitir que seja possível criar a estrutura das pastas
+		meses = new MesesFormatados();
+		
+		int escolhaRotina;
+		
+        if(pastaBase == null || pastaDownloads == null)
+        {
+			String[] opcoesRotina = {"Executar rotina completa", "Executar apenas consolidação"}; 
+			escolhaRotina = JOptionPane.showOptionDialog( null, "O que deseja fazer?", "Rotinas", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoesRotina, opcoesRotina[0] );
+        
+			pastaBase = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta compartilhada", "Pasta de Destino dos Arquivos", JOptionPane.QUESTION_MESSAGE).trim();
+			pastaDownloads = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde os downloads são salvos", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
+        }
+        else
+        {
+        	escolhaRotina = 0;
+        	execucaoAutomatica = true;
+        }
+		
+		if(competenciaInicial == null || competenciaFinal == null)
+		{
+			competenciaInicial = JOptionPane.showInputDialog(null, "Insira os dados do mês/ano do início do processamento (MM/yyyy)", "Competência Inicial", JOptionPane.QUESTION_MESSAGE).trim();
+			competenciaFinal = JOptionPane.showInputDialog(null, "Insira os dados do mês/ano do final do processamento (MM/yyyy)", "Competência Final", JOptionPane.QUESTION_MESSAGE).trim();
+		}
+		
+		definirDiretoriosCDIDR(ambiente);
 		
 		gerarCopiaTemporariaRelatorioProducao();
 
@@ -524,6 +554,8 @@ public class OfertaDemandaDeAcessoR1 {
 			
 			mapaDeOfertasParaDERAC = new HashMap<String, EntradaOfertasParaDERAC>();
 			
+			boolean recepcaoCompetenciaFechada = true;
+			
 			if(mapaDeOfertas != null)
 			{
 				for(EntradaOfertasParaDERAC oferta : mapaDeOfertas)
@@ -682,7 +714,10 @@ public class OfertaDemandaDeAcessoR1 {
 								e.printStackTrace();
 							}
 						
-							montarOfertaDemanda(driver, paginaWeb, entidade, preencherProdutividade, preencherOfertasParaDERAC, preencherNomenclatura, preencherBloqueio, preencherRecepcao);
+							String recepcaoFechadaNoEstabelecimento = montarOfertaDemanda(driver, paginaWeb, entidade, preencherProdutividade, preencherOfertasParaDERAC, preencherNomenclatura, preencherBloqueio, preencherRecepcao);
+							
+							if(recepcaoFechadaNoEstabelecimento.equals("Não"))
+								recepcaoCompetenciaFechada = false;
 							
 						}
 						else
@@ -728,6 +763,7 @@ public class OfertaDemandaDeAcessoR1 {
 							preencherDemandaReprimida(entidades, tipoDeOfertaPorEspecialidade, ofertaPorEspecialidade, demandaPorEspecialidade, maximoTempoPorEspecialidade, agendamentosPorEspecialidade, perdaPrimariaPorEspecialidade, existeOfertaPorEspecialidade);
 							
 							montarPlanilhaDeDemandas(tipoDeOfertaPorEspecialidade, entradasPorOferta, ofertaPorEspecialidade, demandaPorEspecialidade, maximoTempoPorEspecialidade, agendamentosPorEspecialidade, perdaPrimariaPorEspecialidade, existeOfertaPorEspecialidade);
+								
 						}
 					}
 				}
@@ -737,6 +773,13 @@ public class OfertaDemandaDeAcessoR1 {
 				testeArquivoNovasSolicitacoes(executarNovasSolicitacoesCDR, executarNovasSolicitacoesRegulada, consolidarNovasSolicitacoesRegulada, executarDemandaReprimida);
 			
 			preencherDataDeProcessamento();
+			
+			//Caso a recepção esteja fechada em uma certa competência o sistema de absenteísmo poderá ser executado
+			//Nesse momento será marcado o arquivo de controle que o absenteísmo poderá ser executado.
+			if(!dataInicioCompetencia.isAfter(LocalDate.now()))
+			{
+				preencherInformacoesParaAbsenteismo(mesCompetencia, anoCompetencia, recepcaoCompetenciaFechada);
+			}
 			
 			mesCompetencia++;
 			if(mesCompetencia > 12)
@@ -758,9 +801,60 @@ public class OfertaDemandaDeAcessoR1 {
 			driver.switchTo().window(handle);
 			driver.close();
 		}
-		JOptionPane.showMessageDialog(null, "Processamento concluído com sucesso!");
+		
+		if(!execucaoAutomatica)
+        {
+			JOptionPane.showMessageDialog(null, "Processamento concluído com sucesso!");
+        }
 		
 		return "";	
+	}
+	
+	private String preencherInformacoesParaAbsenteismo(int mesCompetencia, int anoCompetencia, boolean recepcaoFechada)
+	{
+		AcoesArquivoExcel arquivoConsolidado = new AcoesArquivoExcel(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoControleAbsenteismo(), 0);
+		
+		arquivoConsolidado.abrirPlanilha(ParametrosArquivoControleAbsenteismo.NOME_PLANILHA.getDescricao(), ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice());
+		int linhaArquivo = ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice();
+		
+		String valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+		String valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		
+		while(valorMes != null && !valorMes.equals("") && !valorMes.equals(String.valueOf(mesCompetencia)) && !valorAno.equals(String.valueOf(anoCompetencia)))
+		{
+			linhaArquivo++;
+			valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+			valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		}
+		
+		String textoRecepcaoFechada;
+		if(recepcaoFechada)
+		{
+			textoRecepcaoFechada = ParametrosArquivoControleAbsenteismo.TEXTO_SIM.getDescricao();
+		}
+		else
+		{
+			textoRecepcaoFechada = ParametrosArquivoControleAbsenteismo.TEXTO_NAO.getDescricao();
+		}
+		
+		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
+		
+		if(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia)))
+		{
+			celulas.add(new CelulaExcel(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_RECEPCAO_FECHADA.getIndice(), textoRecepcaoFechada, "String"));
+		}
+		else
+		{
+			celulas.add(new CelulaExcel(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), mesCompetencia, "Integer"));
+			celulas.add(new CelulaExcel(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), anoCompetencia, "Integer"));
+			celulas.add(new CelulaExcel(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_RECEPCAO_FECHADA.getIndice(), textoRecepcaoFechada, "String"));
+			celulas.add(new CelulaExcel(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ABSENTEISMO_EXECUTADO.getIndice(), ParametrosArquivoControleAbsenteismo.TEXTO_NAO.getDescricao(), "String"));
+		}
+		
+		arquivoConsolidado.gravarDadosEmCelula(ParametrosArquivoControleAbsenteismo.NOME_PLANILHA.getDescricao(), celulas, false, false, 0, null);
+		arquivoConsolidado.forcarCalculos();
+		
+		return "";
 	}
 	
 	private String preencherDataDeProcessamento()
@@ -2596,6 +2690,8 @@ public class OfertaDemandaDeAcessoR1 {
 		tiposDeVinculoComOfertasParaDERAC.add("CONVÊNIO");
 		tiposDeVinculoComOfertasParaDERAC.add("CONTRATO");
 		tiposDeVinculoComOfertasParaDERAC.add("CONVÊNIO - SUBCONTRATADA");
+		
+		String recepcaoFechada = "";
 				
 		String[] tiposDeBusca = new String[2];
 		
@@ -2627,7 +2723,7 @@ public class OfertaDemandaDeAcessoR1 {
 			buscas[0] = "Consulta";
 			buscas[1] = "Exame";
 						
-			preencherInformacoesDeRecepcao(driver, paginaWeb, entidade, buscas);
+			recepcaoFechada = preencherInformacoesDeRecepcao(driver, paginaWeb, entidade, buscas);
 		}
 		
 		if(preencherNomenclaturas)
@@ -2646,7 +2742,7 @@ public class OfertaDemandaDeAcessoR1 {
 			}
 		}
 		
-		return "";
+		return recepcaoFechada;
 		
 	}
 	
@@ -3269,6 +3365,7 @@ public class OfertaDemandaDeAcessoR1 {
 		String inicioCompetenciaFormatado = dataInicial.format(formatter);
 		
 		HashMap<String, OfertaEDemanda> mapaEspecialidades = ofertasDemandasProcessadas.get(entidade.getExecutante() + inicioCompetenciaFormatado);
+		String recepcaoFechada = "";
 		
 		if(mapaEspecialidades != null)
 		{
@@ -3329,6 +3426,7 @@ public class OfertaDemandaDeAcessoR1 {
 						if(oferta != null)
 						{
 							oferta.setRecepcaoFechada("Não");
+							recepcaoFechada = "Não";
 						}
 					}
 				}
@@ -3341,7 +3439,7 @@ public class OfertaDemandaDeAcessoR1 {
 			arquivoConsolidado.gravarDadosEmCelula(ParametrosArquivoOfertaDemanda.NOME_PLANILHA_CONSOLIDADA.getDescricao(), celulas, true, false, ParametrosArquivoOfertaDemanda.LINHA_INICIAL_ARQUIVO.getIndice(), null);
 		}
 		
-		return "";
+		return recepcaoFechada;
 	}
 	
 	private void preencherDadosDeProdutividade(WebDriver driver, AcoesGeraisPaginaWeb paginaWeb, EntidadeExecutanteR1 entidade, String tipoDeBusca, ArrayList<ArrayList<String>> tabelaResultados, int quantidadeEsperadaDeColunas)

@@ -32,6 +32,7 @@ import com.sun.jna.platform.win32.ShlObj;
 import dadosGerais.IdentificadoresPaginaWebGEFIC;
 import dadosGerais.IdentificadoresPaginaWebSIRESP;
 import dadosGerais.IdentificadoresPastasCompartilhadasCDIDRGEFIC;
+import dadosGerais.IdentificadoresPastasCompartilhadasCDIDRLeitos;
 import dadosGerais.IdentificadoresPastasCompartilhadasCDIDRUrgencia;
 import dadosGerais.MesesFormatados;
 import dadosGerais.ParametrosArquivoConsolidadoGEFIC;
@@ -70,6 +71,7 @@ import modelosDados.UrgenciaAguardandoAgrupado;
 public class ConsolidadoGEFIC 
 {
 	private String pastaBaseAmbulatorialCDIDR;
+	private String pastaBaseGEFICCDIDR;
 	private String pastaBase;
 	private String pastaDownloads;
 	LocalDate dataInicioReferencia;
@@ -157,8 +159,16 @@ public class ConsolidadoGEFIC
 				mapaDePastas.put(registro.get(0) + registro.get(1), registro.get(2));
 			}
 			
-			if(mapaDePastas.containsKey(ambiente + IdentificadoresPastasCompartilhadasCDIDRUrgencia.REFERENCIA_PASTAS_MONITORAMENTO_LEITOS_CDIDR.getTextoIdentificador()))
-				pastaBaseAmbulatorialCDIDR = pastaBase + "\\" + mapaDePastas.get(ambiente + IdentificadoresPastasCompartilhadasCDIDRUrgencia.REFERENCIA_PASTAS_MONITORAMENTO_LEITOS_CDIDR.getTextoIdentificador());
+			if(mapaDePastas.containsKey(ambiente + IdentificadoresPastasCompartilhadasCDIDRLeitos.REFERENCIA_PASTAS_MONITORAMENTO_LEITOS_CDIDR.getTextoIdentificador()))
+				pastaBaseAmbulatorialCDIDR = pastaBase + "\\" + mapaDePastas.get(ambiente + IdentificadoresPastasCompartilhadasCDIDRLeitos.REFERENCIA_PASTAS_MONITORAMENTO_LEITOS_CDIDR.getTextoIdentificador());
+			else
+			{
+				JOptionPane.showMessageDialog(null, "Não foi identificada a localização da pasta Ambulatorial compartilhada");
+				return "";
+			}
+			
+			if(mapaDePastas.containsKey(ambiente + IdentificadoresPastasCompartilhadasCDIDRGEFIC.REFERENCIA_PASTAS_MONITORAMENTO_GEFIC.getTextoIdentificador()))
+				pastaBaseGEFICCDIDR = pastaBase + "\\" + mapaDePastas.get(ambiente + IdentificadoresPastasCompartilhadasCDIDRGEFIC.REFERENCIA_PASTAS_MONITORAMENTO_GEFIC.getTextoIdentificador());
 			else
 			{
 				JOptionPane.showMessageDialog(null, "Não foi identificada a localização da pasta Ambulatorial compartilhada");
@@ -177,7 +187,7 @@ public class ConsolidadoGEFIC
 		HashMap<String, String> deParaNomesEntidades = new HashMap<String, String>();
 		HashMap<String, String> deParaSiglasEntidades = new HashMap<String, String>();   
 		try {
-			Reader reader = new InputStreamReader(new FileInputStream(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoEntidades()), StandardCharsets.ISO_8859_1);
+			Reader reader = new InputStreamReader(new FileInputStream(pastaBaseGEFICCDIDR + "\\" + diretoriosCDIDR.getArquivoEntidades()), StandardCharsets.ISO_8859_1);
 
 			String tipoUnidade;
 			if(ehOPM)
@@ -213,9 +223,9 @@ public class ConsolidadoGEFIC
 		
 		ArrayList<StatusNormalizadosGEFIC> listaStatus = new ArrayList<StatusNormalizadosGEFIC>();
     	
-    	System.out.println(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoStatusNormalizados());
+    	System.out.println(pastaBaseGEFICCDIDR + "\\" + diretoriosCDIDR.getArquivoStatusNormalizados());
     	
-    	try (FileInputStream in = new FileInputStream(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoStatusNormalizados())) {
+    	try (FileInputStream in = new FileInputStream(pastaBaseGEFICCDIDR + "\\" + diretoriosCDIDR.getArquivoStatusNormalizados())) {
     		listaStatus = ExcelBinder.readSheet(in, StatusNormalizadosGEFIC.class, 0, 0, true);
         }
 		catch(Exception e)

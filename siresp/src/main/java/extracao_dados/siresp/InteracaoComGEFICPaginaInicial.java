@@ -42,6 +42,7 @@ import modulos.RemoverDaFilaCentralReg;
 import modulos.RemoverDuplicadoDeFila;
 import modulos.UrgenciaAguardando;
 import modulos.UrgenciaFinalizado;
+import modulosGEFIC.AnaliseTempoDeEsperaPorProcedimento;
 import modulosGEFIC.ConsolidadoGEFIC;
 import modulosGEFIC.FilasNominaisGEFIC;
 import modulosGEFIC.PacientePorEspecialidade;
@@ -265,6 +266,11 @@ public class InteracaoComGEFICPaginaInicial
 	    		
 	    		tempoDeEsperaPorProcedimento.gerarRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, false);
 	    		tempoDeEsperaPorProcedimento.gerarRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, true);
+	    		
+	    		AnaliseTempoDeEsperaPorProcedimento analiseTempoDeEsperaPorProcedimento = new AnaliseTempoDeEsperaPorProcedimento("C:\\Users\\" + nomeUsuario, ambiente, false);
+	    		
+	    		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, false);
+	    		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, true);
         	}
         }
        

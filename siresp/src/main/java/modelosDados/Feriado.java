@@ -3,7 +3,7 @@ package modelosDados;
 
 public class Feriado {
 
-	@ExcelColumn(header = "Data")
+	@ExcelColumn(header = "Data", pattern = "dd/MM/yyyy")
     private String data;
 
     @ExcelColumn(header = "Feriado")
