@@ -298,7 +298,8 @@ public class ConsolidadoGEFIC
 		}
 						
 
-		copiarConsolidadoGEFICParaBancoDeDados(dataInicioCompetencia);
+		if(!ehOPM)
+			copiarConsolidadoGEFICParaBancoDeDados(dataInicioCompetencia);
 		
 		//atualizarCopiaOriginalRelatorioProducao();
 		//copiarRelatorioProducaoParaCDIDR();
@@ -351,6 +352,13 @@ public class ConsolidadoGEFIC
 		paginaWeb.clicarMenuULPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_MENU_PRINCIPAL.getTextoIdentificador(), opcoes);
 		
 		while(paginaWeb.elementoEstaVisivelPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_AGUARDANDO.getTextoIdentificador()));
+		
+		try {
+			Thread.sleep(3000);
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		
 		ArrayList<ArrayList<String>> tabelaRodape = paginaWeb.obterTableComDivPeloXPath(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_QUANTIDADE_PACIENTES_RODAPE_TABELA.getTextoIdentificador(), IdentificadoresPaginaWebGEFIC.CLASS_NAME_RELATORIO_QUANTIDADE_PACIENTES_LINHA_RODAPE_TABELA.getTextoIdentificador(), "");
 		

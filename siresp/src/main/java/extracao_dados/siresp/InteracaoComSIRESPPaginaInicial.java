@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
 import javax.swing.JOptionPane;
 
@@ -33,6 +34,7 @@ import com.sun.jna.platform.win32.ShlObj;
 import dadosGerais.IdentificadoresPaginaWebSIRESP;
 import dadosGerais.IdentificadoresPaginaWebSIRESPInicio;
 import dadosGerais.IdentificadoresPastasCompartilhadasCDIDRUrgencia;
+import dadosGerais.ParametrosArquivoControleAbsenteismo;
 import interacao_externa.AcoesArquivoExcel;
 import interacao_externa.AcoesGeraisPaginaWeb;
 import io.opentelemetry.sdk.metrics.data.Data;
@@ -54,6 +56,7 @@ import modulos.RemoverDuplicadoDeFila;
 import modulos.UrgenciaAguardando;
 import modulos.UrgenciaFichasAssumidas;
 import modulos.UrgenciaFinalizado;
+import tratamentoDeArquivos.Pasta;
 import utils.Utils;
 
 /**
@@ -130,11 +133,14 @@ public class InteracaoComSIRESPPaginaInicial
     	int maximoEscolha = 11;
     	boolean abrirMenuInicial = false;
     	String ambiente;
+    	boolean diferenteInstanciaChrome;
+    	String complementoInstancia;
     	
     	if(args.length == 0)
     	{
     		abrirMenuInicial = true;
     		ambiente = "TESTE";
+    		diferenteInstanciaChrome = false;
     	}
     	else
     	{
@@ -151,9 +157,23 @@ public class InteracaoComSIRESPPaginaInicial
     		}
     		
     		if(args.length > 1)
+    		{
     			ambiente = args[1];
+    			if(args.length == 3)
+    			{
+    				if(args[2].equals("SIM"))
+    					diferenteInstanciaChrome = true;
+    				else
+    					diferenteInstanciaChrome = false;
+    			}
+    			else
+    				diferenteInstanciaChrome = false;
+    		}
     		else
+    		{
     			ambiente = "TESTE";
+    			diferenteInstanciaChrome = false;
+    		}
     	}
     	
 //    	options.addArguments("user-data-dir=C:/Usuários/" + nomeUsuario + "/AppData/Local/Google/Chrome/User Data");
@@ -184,13 +204,47 @@ public class InteracaoComSIRESPPaginaInicial
 				e.printStackTrace();
 			}
         }
-    	
+        
+        if(abrirMenuInicial)
+        {
+	        String[] opcoes = {
+	        		"Censo diário de Leitos"
+	        		, "Filas Nominais CDR (Não Regulada)"
+	        		, "Filas Nominais Regulada (Agendamentos)"
+	        		, "Filas Nominais Regulada (Solicitacoes)"
+	        		, "Absenteísmo"
+	        		, "Perfis novo SIRESP"
+	        		}; 
+	        escolha = JOptionPane.showOptionDialog( null, "Escolha uma opção:", "Caixa de Seleção", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoes, opcoes[0] );
+        }    	
+        
+        complementoInstancia = "SIRESP" + escolha;
+        
+        String pastaDownloadsProcesso = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        new Pasta(pastaDownloadsProcesso, true);
+        
 		//System.setProperty("webdriver.chrome.driver", "C:\\chromedriver-win64\\chromedriver.exe"); 
 		ChromeOptions options = new ChromeOptions(); 
-		options.addArguments("user-data-dir=C:\\chrome-temp"); 
+		
+		if(diferenteInstanciaChrome)
+			options.addArguments("user-data-dir=C:\\chrome-temp-" + complementoInstancia);
+		else
+			options.addArguments("user-data-dir=C:\\chrome-temp");
+		
 		options.addArguments("profile-directory=Default"); // ou "Profile 1" 
 		options.setExperimentalOption("debuggerAddress", "127.0.0.1:9222");
 
+		if(diferenteInstanciaChrome)
+		{
+			pastaDownloadsProcesso += "\\" + complementoInstancia;
+			
+			Map<String, Object> prefs = new HashMap<>();
+	
+			prefs.put("download.default_directory", pastaDownloadsProcesso);
+	
+			options.setExperimentalOption("prefs", prefs);
+		}
+		
     	WebDriver driver = new ChromeDriver(options);
 
     	//driver.get("about:blank");
@@ -209,25 +263,15 @@ public class InteracaoComSIRESPPaginaInicial
 
         System.out.println("Page Title: " + driver.getTitle());
         
-        if(abrirMenuInicial)
-        {
-	        String[] opcoes = {
-	        		"Censo diário de Leitos"
-	        		, "Filas Nominais CDR (Não Regulada)"
-	        		, "Filas Nominais Regulada (Agendamentos)"
-	        		, "Filas Nominais Regulada (Solicitacoes)"
-	        		, "Absenteísmo"
-	        		, "Perfis novo SIRESP"
-	        		}; 
-	        escolha = JOptionPane.showOptionDialog( null, "Escolha uma opção:", "Caixa de Seleção", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoes, opcoes[0] );
-        }
+
         
         if(escolha == 0)
         {
         	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
         	
         	String pastaBase = "C:\\Users\\" + nomeUsuario;
-        	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	//String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	String pastaDownloads = pastaDownloadsProcesso; 
         	
         	String retorno;
         	
@@ -245,14 +289,18 @@ public class InteracaoComSIRESPPaginaInicial
         	
         	String retorno;
         	
+        	String pastaBase = "C:\\Users\\" + nomeUsuario;
+        	//String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	String pastaDownloads = pastaDownloadsProcesso; 
+        	
         	driver.get(paginaInicial);
         	retorno = InteracaoComSIRESPPaginaInicial.acessarModuloAmbulatorial(driver, paginaWeb, paginaInicial, usuarioTARM, senhaUsuarioTARM, cpfUsuarioTARM, rgUsuarioTARM, nomeUsuario);
         	if(retorno.equals(""))
         	{
-        		FilaNominalAgendamentosPendentes filaNominalReguladaAgendamento = new FilaNominalAgendamentosPendentes("C:\\Users\\" + nomeUsuario + "\\OneDrive - Prefeitura Municipal de Campinas\\01. AMBULATORIAL\\FILAS NOMINAIS - UNIDADES", "C:\\Users\\" + nomeUsuario + "\\Downloads");
+        		FilaNominalAgendamentosPendentes filaNominalReguladaAgendamento = new FilaNominalAgendamentosPendentes("C:\\Users\\" + nomeUsuario + "\\OneDrive - Prefeitura Municipal de Campinas\\01. AMBULATORIAL\\FILAS NOMINAIS - UNIDADES", pastaDownloads);
         		filaNominalReguladaAgendamento.baixarFilaAgendamentosPendentes(driver);
 				
-				FilaNominalSolicitacoesPendentes filaNominalReguladaSolicitacao = new FilaNominalSolicitacoesPendentes("C:\\Users\\" + nomeUsuario + "\\OneDrive - Prefeitura Municipal de Campinas\\01. AMBULATORIAL\\FILAS NOMINAIS - UNIDADES", "C:\\Users\\" + nomeUsuario + "\\Downloads");
+				FilaNominalSolicitacoesPendentes filaNominalReguladaSolicitacao = new FilaNominalSolicitacoesPendentes("C:\\Users\\" + nomeUsuario + "\\OneDrive - Prefeitura Municipal de Campinas\\01. AMBULATORIAL\\FILAS NOMINAIS - UNIDADES", pastaDownloads);
 				filaNominalReguladaSolicitacao.baixarFilaSolicitacoesPendentes(driver);
 				
 				paginaWeb.clicarLinkPeloXPath(driver, IdentificadoresPaginaWebSIRESPInicio.XPATH_BOTAO_FECHAR.getTextoIdentificador());
@@ -319,21 +367,33 @@ public class InteracaoComSIRESPPaginaInicial
         else if(escolha == 4)
         {
         	String pastaBase = "C:\\Users\\" + nomeUsuario;
-        	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	//String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	String pastaDownloads = pastaDownloadsProcesso; 
         	
         	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
         	
-        	String retorno;
+        	LocalDate data = LocalDate.now();
+        	data = data.minusMonths(1);
         	
-        	driver.get(paginaInicial);
-        	retorno = InteracaoComSIRESPPaginaInicial.acessarModuloAmbulatorial(driver, paginaWeb, paginaInicial, usuarioComum, senhaUsuarioComum, cpfUsuarioComum, rgUsuarioComum, nomeUsuario);
-        	if(retorno.equals(""))
+        	Absenteismo absenteismo = new Absenteismo(pastaBase, pastaDownloads, ambiente);
+
+        	String executarAbsenteismo = absenteismo.consultarExecucaoTarefaAbsenteismo(data.getMonthValue(), data.getYear());
+        	
+        	String competencia = data.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+        	
+        	if(executarAbsenteismo.equals(ParametrosArquivoControleAbsenteismo.TEXTO_SIM.getDescricao()))
         	{
-	        	Absenteismo absenteismo = new Absenteismo();
-	        	//absenteismo.verificarAbsenteismo(driver, null, null);
-	        	absenteismo.verificarAbsenteismo(driver, null, null);
-	        	//absenteismo.parametrizarArquivosVazios(driver);
+	        	String retorno;
+	        	
+	        	driver.get(paginaInicial);
+	        	retorno = InteracaoComSIRESPPaginaInicial.acessarModuloAmbulatorial(driver, paginaWeb, paginaInicial, usuarioComum, senhaUsuarioComum, cpfUsuarioComum, rgUsuarioComum, nomeUsuario);
+	        	if(retorno.equals(""))
+	        	{
+	        		absenteismo.verificarAbsenteismo(driver, competencia, competencia);
+	        	}
         	}
+        	else
+        		System.out.println("Não há parâmetros para definir a execução do absenteísmo na data de hoje");
         }
         else if(escolha == 5)
         {
@@ -355,7 +415,8 @@ public class InteracaoComSIRESPPaginaInicial
         	LocalDate hoje = LocalDate.now();
         	
         	String pastaBase = "C:\\Users\\" + nomeUsuario;
-        	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	//String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	String pastaDownloads = pastaDownloadsProcesso; 
         	
         	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
         	
@@ -395,7 +456,8 @@ public class InteracaoComSIRESPPaginaInicial
         	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
         	
         	String pastaBase = "C:\\Users\\" + nomeUsuario;
-        	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	//String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+        	String pastaDownloads = pastaDownloadsProcesso; 
         	
         	String retorno;
         	

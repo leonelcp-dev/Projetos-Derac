@@ -153,7 +153,7 @@ public class InteracaoComGEFIC
 	        ConsolidadoGEFIC consolidadoGEFIC = new ConsolidadoGEFIC();
 	        
 	        consolidadoGEFIC.gerarArquivoConsolidadoGEFIC(driver, ambiente, pastaBase, pastaDownloads, false, competenciaInicial, executarStatus);
-	        //consolidadoGEFIC.gerarArquivoConsolidadoGEFIC(driver, ambiente, pastaBase, pastaDownloads, true, competenciaInicial, executarStatus);
+	        consolidadoGEFIC.gerarArquivoConsolidadoGEFIC(driver, ambiente, pastaBase, pastaDownloads, true, competenciaInicial, executarStatus);
         }
         else if(escolha == 1)
         {
@@ -163,7 +163,10 @@ public class InteracaoComGEFIC
         	RelatoriosGEFIC relatorioGEFIC = new RelatoriosGEFIC(pastaBase, pastaDownloads, ambiente);
         	
         	relatorioGEFIC.baixarFilaNominalCompleta(driver, true, false, LocalDate.now());
+        	relatorioGEFIC.baixarFilaNominalCompleta(driver, false, false, LocalDate.now());
+        	
         	relatorioGEFIC.baixarFilaNominalCompleta(driver, true, true, LocalDate.now());
+        	relatorioGEFIC.baixarFilaNominalCompleta(driver, false, true, LocalDate.now());
         	
         	relatorioGEFIC.baixarQuantidadeDePacientesPorServico(driver, false, LocalDate.now());
         	relatorioGEFIC.baixarQuantidadeDePacientesPorServico(driver, true, LocalDate.now());

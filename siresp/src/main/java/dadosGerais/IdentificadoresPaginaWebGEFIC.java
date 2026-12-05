@@ -131,7 +131,7 @@ public enum IdentificadoresPaginaWebGEFIC {
 	TEXTO_STATUS_PROCEDIMENTO_REALIZADO(0, "Procedimento realizado"),
 	TEXTO_STATUS_ENTREGA_REALIZADA(0, "Entrega realizada"),
 	TEXTO_STATUS_AGUARDANDO_NA_FILA(0, "Aguardando na fila"),
-	TEXTO_STATUS_TODOS(0, "Todos (aguardando, cancelados e realizados)");
+	TEXTO_STATUS_TODOS(0, "Todos (aguardando, realizados e cancelados)");
 	
 	
 		

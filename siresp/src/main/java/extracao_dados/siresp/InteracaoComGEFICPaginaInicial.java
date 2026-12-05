@@ -44,6 +44,7 @@ import modulos.UrgenciaAguardando;
 import modulos.UrgenciaFinalizado;
 import modulosGEFIC.AnaliseTempoDeEsperaPorProcedimento;
 import modulosGEFIC.ConsolidadoGEFIC;
+import modulosGEFIC.DemandaReprimidaGEFIC;
 import modulosGEFIC.FilasNominaisGEFIC;
 import modulosGEFIC.PacientePorEspecialidade;
 import modulosGEFIC.RelatoriosGEFIC;
@@ -239,9 +240,12 @@ public class InteracaoComGEFICPaginaInicial
             	LocalDate dataExecucao = LocalDate.now();
 	        	
 	        	RelatoriosGEFIC relatorioGEFIC = new RelatoriosGEFIC(pastaBase, pastaDownloads, ambiente);
-	        	
-	        	relatorioGEFIC.baixarFilaNominalCompleta(driver, true, false, dataExecucao);
-	        	relatorioGEFIC.baixarFilaNominalCompleta(driver, true, true, dataExecucao);
+
+	        	relatorioGEFIC.baixarFilaNominalCompleta(driver, false, false, LocalDate.now());
+	        	relatorioGEFIC.baixarFilaNominalCompleta(driver, true, false, LocalDate.now());
+
+	        	relatorioGEFIC.baixarFilaNominalCompleta(driver, false, true, LocalDate.now());
+	        	relatorioGEFIC.baixarFilaNominalCompleta(driver, true, true, LocalDate.now());
 	        	
 	        	relatorioGEFIC.baixarQuantidadeDePacientesPorServico(driver, false, dataExecucao);
 	        	relatorioGEFIC.baixarQuantidadeDePacientesPorServico(driver, true, dataExecucao);
@@ -271,6 +275,11 @@ public class InteracaoComGEFICPaginaInicial
 	    		
 	    		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, false);
 	    		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, true);
+	    		
+	    		DemandaReprimidaGEFIC demandaReprimida = new DemandaReprimidaGEFIC(nomeUsuario, ambiente, false, null);
+	    		
+	    		demandaReprimida.gerarDemandaReprimida(competenciaString, dataExecucaoString, false);
+	    		demandaReprimida.gerarDemandaReprimida(competenciaString, dataExecucaoString, true);
         	}
         }
        

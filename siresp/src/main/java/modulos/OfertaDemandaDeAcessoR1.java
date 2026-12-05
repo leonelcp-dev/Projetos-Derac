@@ -126,6 +126,7 @@ public class OfertaDemandaDeAcessoR1 {
 	HashMap<String, Demanda> demandasProcessadas;
 	HashMap<String, String> relacoesOfertaEmBloqueios;
 	HashMap<String, NomenclaturaPadronizada> nomenclaturasPadronizadas;
+	ArrayList<String> nomenclaturasAtuais;
 	HashMap<String, String> nomenclaturasPorTipoDeOferta;
 	HashMap<String, EntradaOfertasParaDERAC> mapaDeOfertasParaDERAC;
 	HashMap<String, ArrayList<OfertaEDemanda>> demandasProcedimentos;
@@ -265,7 +266,12 @@ public class OfertaDemandaDeAcessoR1 {
 			if(dataHoje.getDayOfMonth() <= dataMaximaMesProcessamentoCompetenciaAnterior.getDayOfMonth())
 			{
 				LocalDate competenciaAnterior = dataMaximaMesProcessamentoCompetenciaAnterior.minusMonths(1);
-				competenciaInicial = competenciaAnterior.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+				String absenteismoExecutado = consultarConclusaoTarefaAbsenteismo(competenciaAnterior.getMonthValue(), competenciaAnterior.getYear());
+				
+				if(absenteismoExecutado.equals(ParametrosArquivoControleAbsenteismo.TEXTO_NAO.getDescricao()))
+					competenciaInicial = competenciaAnterior.format(DateTimeFormatter.ofPattern("MM/yyyy"));
+				else
+					competenciaInicial = dataHoje.format(DateTimeFormatter.ofPattern("MM/yyyy"));
 			}
 			else
 			{
@@ -295,6 +301,38 @@ public class OfertaDemandaDeAcessoR1 {
 		else
 			return competenciaInicial + "-" + competenciaFinal;
 	}
+	
+	private String consultarConclusaoTarefaAbsenteismo(int mesCompetencia, int anoCompetencia)
+	{
+		AcoesArquivoExcel arquivoConsolidado = new AcoesArquivoExcel(pastaBaseAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoControleAbsenteismo(), 0);
+		
+		arquivoConsolidado.abrirPlanilha(ParametrosArquivoControleAbsenteismo.NOME_PLANILHA.getDescricao(), ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice());
+		int linhaArquivo = ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice();
+		
+		String valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+		String valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		
+		while(valorMes != null && !valorMes.equals("") && !(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia))))
+		{
+			linhaArquivo++;
+			valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+			valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		}
+		
+		String absenteismoConcluido;
+		
+		if(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia)))
+		{
+			absenteismoConcluido = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ABSENTEISMO_EXECUTADO.getIndice(), "");
+		}
+		else
+		{
+			absenteismoConcluido = ParametrosArquivoControleAbsenteismo.TEXTO_NAO.getDescricao();
+		}
+		
+		return absenteismoConcluido;
+	}
+	
 	
 	public String calcularOfertaEDemanda(WebDriver driver, String competenciaInicial, String competenciaFinal, boolean testeNovasSolicitacoes, boolean executarNovasSolicitacoesCDR, boolean executarNovasSolicitacoesRegulada, boolean consolidarNovasSolicitacoesRegulada, boolean executarDemandaReprimida, boolean preencherProdutividade, boolean preencherOfertasParaDERAC, boolean preencherNomenclatura, boolean preencherBloqueio, boolean preencherRecepcao, String ambiente)
 	{			
@@ -469,6 +507,7 @@ public class OfertaDemandaDeAcessoR1 {
 		
 		nomenclaturasPadronizadas = new HashMap<String, NomenclaturaPadronizada>();
 		nomenclaturasPorTipoDeOferta = new HashMap<String, String>();
+		nomenclaturasAtuais = new ArrayList<String>();
 		for(NomenclaturaPadronizada nomenclatura : nomenclaturas)
 		{
 			nomenclatura.setInsercao(nomenclatura.getInsercao().replaceAll("\u00A0", ""));
@@ -476,6 +515,7 @@ public class OfertaDemandaDeAcessoR1 {
 			nomenclatura.setFluxo(nomenclatura.getFluxo().replaceAll("\u00A0", ""));
 			nomenclatura.setTipoDeOferta(nomenclatura.getTipoDeOferta().replaceAll("\u00A0", ""));
 			nomenclaturasPadronizadas.put(nomenclatura.getInsercao().trim().toUpperCase(), nomenclatura);
+			nomenclaturasAtuais.add(nomenclatura.getNomenclatura());
 			
 			nomenclaturasPorTipoDeOferta.put(nomenclatura.getNomenclatura(), nomenclatura.getTipoDeOferta());
 		}
@@ -716,6 +756,8 @@ public class OfertaDemandaDeAcessoR1 {
 						
 							String recepcaoFechadaNoEstabelecimento = montarOfertaDemanda(driver, paginaWeb, entidade, preencherProdutividade, preencherOfertasParaDERAC, preencherNomenclatura, preencherBloqueio, preencherRecepcao);
 							
+							System.out.println("Recepção fechada consolidado (" + entidade.getNomeUnidadeSIRESP() + "): " + recepcaoFechadaNoEstabelecimento);
+							
 							if(recepcaoFechadaNoEstabelecimento.equals("Não"))
 								recepcaoCompetenciaFechada = false;
 							
@@ -776,8 +818,14 @@ public class OfertaDemandaDeAcessoR1 {
 			
 			//Caso a recepção esteja fechada em uma certa competência o sistema de absenteísmo poderá ser executado
 			//Nesse momento será marcado o arquivo de controle que o absenteísmo poderá ser executado.
+			
 			if(!dataInicioCompetencia.isAfter(LocalDate.now()))
 			{
+				if(recepcaoCompetenciaFechada)
+					System.out.println("Recepção fechada consolidado: SIM");
+				else
+					System.out.println("Recepção fechada consolidado: NÃO");
+				
 				preencherInformacoesParaAbsenteismo(mesCompetencia, anoCompetencia, recepcaoCompetenciaFechada);
 			}
 			
@@ -820,7 +868,7 @@ public class OfertaDemandaDeAcessoR1 {
 		String valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
 		String valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
 		
-		while(valorMes != null && !valorMes.equals("") && !valorMes.equals(String.valueOf(mesCompetencia)) && !valorAno.equals(String.valueOf(anoCompetencia)))
+		while(valorMes != null && !valorMes.equals("") && !(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia))))
 		{
 			linhaArquivo++;
 			valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
@@ -2068,13 +2116,17 @@ public class OfertaDemandaDeAcessoR1 {
 		
 		for(String entrada : ofertaPorEspecialidade.keySet())
 		{
-			especialidades.add(entrada);
-			System.out.println(entrada);
+			if(entrada.equals("") || entrada.equals("-") || nomenclaturasAtuais.contains(entrada))
+			{
+				especialidades.add(entrada);
+				System.out.println(entrada);
+			}
 		}
 		
 		for(String entrada : entradasPorOferta.keySet())
 		{
-			if(!especialidades.contains(entrada))
+			//if(!especialidades.contains(entrada))
+			if(entrada.equals("") || entrada.equals("-") || (!especialidades.contains(entrada) && nomenclaturasAtuais.contains(entrada)))
 			{
 				especialidades.add(entrada);
 				System.out.println(entrada);
@@ -2082,7 +2134,8 @@ public class OfertaDemandaDeAcessoR1 {
 		}
 		
 		for(String demanda : demandasPorEspecialidade.keySet())
-			if(!especialidades.contains(demanda))
+			if(demanda.equals("") || demanda.equals("-") || (!especialidades.contains(demanda) && nomenclaturasAtuais.contains(demanda)))
+			//if(!especialidades.contains(demanda))
 				especialidades.add(demanda);
 		
 
@@ -2741,6 +2794,8 @@ public class OfertaDemandaDeAcessoR1 {
 			
 			}
 		}
+
+		System.out.println("Recepção fechada Montar Oferta Demanda: " + recepcaoFechada);
 		
 		return recepcaoFechada;
 		
@@ -3438,6 +3493,8 @@ public class OfertaDemandaDeAcessoR1 {
 			
 			arquivoConsolidado.gravarDadosEmCelula(ParametrosArquivoOfertaDemanda.NOME_PLANILHA_CONSOLIDADA.getDescricao(), celulas, true, false, ParametrosArquivoOfertaDemanda.LINHA_INICIAL_ARQUIVO.getIndice(), null);
 		}
+		
+		System.out.println("Recepção fechada: " + recepcaoFechada); 
 		
 		return recepcaoFechada;
 	}

@@ -34,6 +34,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	TESTE_NOME_ARQUIVO_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO(9, "Tempos de Espera por Procedimento.xlsx"),
 	TESTE_NOME_ARQUIVO_ANALISE_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO(9, "Análise Tempos de Espera por Procedimento.xlsx"),
 	TESTE_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO(12, "Análise Tempo de Espera por Procedimento GEFIC VAZIO.xlsx"),
+	TESTE_PASTA_DEMANDA_REPRIMIDA(12, "GEFIC\\Demanda Reprimida"),
+	TESTE_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO(12, "Demanda Reprimida - VAZIO.xlsx"),
 
 	PROD_PASTA_RELATORIOS_GEFIC(9, "04. GEFIC"),
 	PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA(9, "02. LEITOS\\ADM_DERAC\\JANAINA\\GEFIC\\INDICADORES\\GEFIC " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
@@ -58,6 +60,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	PROD_NOME_ARQUIVO_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO(9, "Tempos de Espera por Procedimento.xlsx"),
 	PROD_NOME_ARQUIVO_ANALISE_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO(9, "Análise Tempos de Espera por Procedimento.xlsx"),
 	PROD_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO(12, "Análise Tempo de Espera por Procedimento GEFIC VAZIO.xlsx"),
+	PROD_PASTA_DEMANDA_REPRIMIDA(12, "\\DEMANDA REPRIMIDA"),
+	PROD_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO(12, "Demanda Reprimida - VAZIO.xlsx"),
 
 	TESTE(TESTE_PASTA_RELATORIOS_GEFIC.getTextoIdentificador(), TESTE_ARQUIVO_ENTIDADES.getTextoIdentificador(), 
 			TESTE_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), TESTE_ARQUIVO_CONSOLIDADO_GEFIC_OPM.getTextoIdentificador(),
@@ -70,7 +74,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			TESTE_PASTA_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), TESTE_PASTA_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA.getTextoIdentificador(),
 			TESTE_NOME_ARQUIVO_GEFIC_REALIZADOS.getTextoIdentificador(), TESTE_NOME_ARQUIVO_PACIENTES_POR_ESPECIALIDADE.getTextoIdentificador(),
 			TESTE_NOME_ARQUIVO_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(), TESTE_NOME_ARQUIVO_ANALISE_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(),
-			TESTE_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador()),
+			TESTE_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador(), TESTE_PASTA_DEMANDA_REPRIMIDA.getTextoIdentificador(),
+			TESTE_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO.getTextoIdentificador()),
 	
 	PRODUCAO(PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador(), PROD_ARQUIVO_ENTIDADES.getTextoIdentificador(), 
 			PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), PROD_ARQUIVO_CONSOLIDADO_GEFIC_OPM.getTextoIdentificador(), 
@@ -83,7 +88,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			PROD_PASTA_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), PROD_PASTA_CONSOLIDADO_GEFIC_COPIA_CIRURGIA_ELETIVA.getTextoIdentificador(),
 			PROD_NOME_ARQUIVO_GEFIC_REALIZADOS.getTextoIdentificador(), PROD_NOME_ARQUIVO_PACIENTES_POR_ESPECIALIDADE.getTextoIdentificador(),
 			PROD_NOME_ARQUIVO_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(), PROD_NOME_ARQUIVO_ANALISE_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(),
-			PROD_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador());
+			PROD_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador(), PROD_PASTA_DEMANDA_REPRIMIDA.getTextoIdentificador(),
+			PROD_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO.getTextoIdentificador());
 	
 	private String pastaDadosGEFIC;
 	private String arquivoConsolidadoGEFICCirurgiasEletivas;
@@ -108,6 +114,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	private String nomeArquivoTemposDeEsperaPorProcedimento;
 	private String nomeArquivoAnaliseTemposDeEsperaPorProcedimentoString;
 	private String arquivoAnaliseTempoDeEsperaPorProcedimentoVazio;
+	private String pastaDemandaReprimida;
+	private String arquivoDemandaReprimidaVazio;
 	
 	private int indice;
 	private String textoIdentificador;
@@ -124,7 +132,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			String copiaArquivoConsolidadoGEFICCirurgiasEletivas, String copiaArquivoConsolidadoGEFICCirurgiasEletivasCDRL, String copiaArquivoMonitoramentoNaoConformidades,
 			String arquivoPacientePorEspecialidadeVazio, String arquivoTempoDeEsperaPorProcedimentoVazio, String pastaConsolidadoGEFICCirurgiasEletivas, 
 			String pastaConsolidadoGEFICCopiaCirurgiasEletivas, String nomeArquivoGEFICRealizados, String nomeArquivoPacientesPorEspecialidade, 
-			String nomeArquivoTemposDeEsperaPorProcedimento, String nomeArquivoAnaliseTemposDeEsperaPorProcedimentoString, String arquivoAnaliseTempoDeEsperaPorProcedimentoVazio)
+			String nomeArquivoTemposDeEsperaPorProcedimento, String nomeArquivoAnaliseTemposDeEsperaPorProcedimentoString, String arquivoAnaliseTempoDeEsperaPorProcedimentoVazio,
+			String pastaDemandaReprimida, String arquivoDemandaReprimidaVazio)
 	{
 		this.pastaDadosGEFIC = pastaDadosGEFIC;
 		this.arquivoConsolidadoGEFICCirurgiasEletivas = arquivoConsolidadoGEFICCirurgiasEletivas;
@@ -149,6 +158,8 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 		this.setNomeArquivoTemposDeEsperaPorProcedimento(nomeArquivoTemposDeEsperaPorProcedimento);
 		this.setNomeArquivoAnaliseTemposDeEsperaPorProcedimentoString(nomeArquivoAnaliseTemposDeEsperaPorProcedimentoString);
 		this.arquivoAnaliseTempoDeEsperaPorProcedimentoVazio = arquivoAnaliseTempoDeEsperaPorProcedimentoVazio;
+		this.pastaDemandaReprimida = pastaDemandaReprimida;
+		this.arquivoDemandaReprimidaVazio = arquivoDemandaReprimidaVazio;
 	}
 
 	public String getTextoIdentificador() {
@@ -353,5 +364,21 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	public void setArquivoAnaliseTempoDeEsperaPorProcedimentoVazio(
 			String arquivoAnaliseTempoDeEsperaPorProcedimentoVazio) {
 		this.arquivoAnaliseTempoDeEsperaPorProcedimentoVazio = arquivoAnaliseTempoDeEsperaPorProcedimentoVazio;
+	}
+
+	public String getPastaDemandaReprimida() {
+		return pastaDemandaReprimida;
+	}
+
+	public void setPastaDemandaReprimida(String pastaDemandaReprimida) {
+		this.pastaDemandaReprimida = pastaDemandaReprimida;
+	}
+
+	public String getArquivoDemandaReprimidaVazio() {
+		return arquivoDemandaReprimidaVazio;
+	}
+
+	public void setArquivoDemandaReprimidaVazio(String arquivoDemandaReprimidaVazio) {
+		this.arquivoDemandaReprimidaVazio = arquivoDemandaReprimidaVazio;
 	}
 }

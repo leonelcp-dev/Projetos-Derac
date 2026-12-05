@@ -269,10 +269,17 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    	for(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila : temposEsperaProcedimentoGEFIC)
 			    	{
 			    		try {
-			   				entradaNaFila.setTempoDeEspera(Integer.parseInt(entradaNaFila.getTempoMedioEspera()));
+			   				entradaNaFila.setTempoMedioDeEspera(Integer.parseInt(entradaNaFila.getTempoMedioEspera()));
 						}catch(Exception e)
 			    		{
-							entradaNaFila.setTempoDeEspera(0);
+							entradaNaFila.setTempoMedioDeEspera(0);
+			    		}
+			    		
+			    		try {
+			   				entradaNaFila.setTempoMaximoDeEspera(Integer.parseInt(entradaNaFila.getTempoMaximoEspera()));
+						}catch(Exception e)
+			    		{
+							entradaNaFila.setTempoMaximoDeEspera(0);
 			    		}
 			    		
 			    		try {
@@ -332,7 +339,7 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    			
 			    			int tempoDeEspera = Integer.parseInt(cirurgiaRealizada.getTempoDeEspera());
 			    			
-			    			if(tempoDeEspera >= tempoDoProcedimento.getTempoDeEspera())
+			    			if(tempoDeEspera >= tempoDoProcedimento.getTempoMedioDeEspera())
 			    				tempoDoProcedimento.incrementarProcedimentosRealizadosNoTempoDeEspera();
 			    		}
 			    	}
@@ -362,7 +369,8 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    			entradaNaFila.setProcedimentosRealizados(tempoDoProcedimento.getProcedimentosRealizados());
 			    			entradaNaFila.setRealizadosPorTempoDeEspera(tempoDoProcedimento.getRealizadosPorTempoDeEspera());
 			    			entradaNaFila.setPacientesNaFila(tempoDoProcedimento.getPacientesNaFila());
-			    			entradaNaFila.setTempoDeEspera(tempoDoProcedimento.getTempoDeEspera());
+			    			entradaNaFila.setTempoMedioDeEspera(tempoDoProcedimento.getTempoMedioDeEspera());
+			    			entradaNaFila.setTempoMaximoDeEspera(tempoDoProcedimento.getTempoMaximoDeEspera());
 			    			
 	
 			    			if(entradaNaFila.getRealizadosPorTempoDeEspera() == 0)
@@ -394,7 +402,8 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    			entradaNaFila.setRealizadosPorTempoDeEspera(0);
 			    			entradaNaFila.setProcedimentosRealizados(0);
 			    			entradaNaFila.setPacientesNaFila(0);
-			    			entradaNaFila.setTempoDeEspera(0);
+			    			entradaNaFila.setTempoMedioDeEspera(0);
+			    			entradaNaFila.setTempoMaximoDeEspera(0);
 			    		}
 			    		
 			    		celulasPlanilhaAnalise.addAll(criarLinhaFilaNominal(entradaNaFila, linhaPlanilhaAnalise));
@@ -466,7 +475,8 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_REALIZADOS.getIndice(), entradaNaFila.getProcedimentosRealizados(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_REALIZADOS.getTipo()));
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_REALIZADOS_POR_TEMPO_DE_ESPERA.getIndice(), entradaNaFila.getRealizadosPorTempoDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_REALIZADOS_POR_TEMPO_DE_ESPERA.getTipo()));
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_PACIENTES_NA_FILA.getIndice(), entradaNaFila.getPacientesNaFila(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_PACIENTES_NA_FILA.getTipo()));
-		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_DE_ESPERA.getIndice(), entradaNaFila.getTempoDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_DE_ESPERA.getTipo()));
+		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getIndice(), entradaNaFila.getTempoMedioDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getTipo()));
+		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getIndice(), entradaNaFila.getTempoMaximoDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getTipo()));
 		
 		return celulas;
 	}
@@ -507,9 +517,9 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PACIENTES.getDescricao(), "s");
 		
-		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_DIAS_DE_ESPERA.getDescricao(), "" + entradaNaFila.getTempoDeEspera());
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_DIAS_DE_ESPERA.getDescricao(), "" + entradaNaFila.getTempoMaximoDeEspera());
 		
-		if(entradaNaFila.getTempoDeEspera() == 1)
+		if(entradaNaFila.getTempoMedioDeEspera() == 1)
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO.getDescricao(), "");
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO.getDescricao(), "s");

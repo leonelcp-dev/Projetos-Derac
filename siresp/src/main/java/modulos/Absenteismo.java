@@ -1,8 +1,11 @@
 package modulos;
 
+import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,18 +23,26 @@ import javax.swing.JOptionPane;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
+import org.apache.commons.csv.DuplicateHeaderMode;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import com.sun.jna.platform.win32.Shell32Util;
+import com.sun.jna.platform.win32.ShlObj;
+
 import dadosGerais.CorrelacaoArquivosAbsenteismo;
 import dadosGerais.IdentificadoresPaginaWebSIRESP;
+import dadosGerais.IdentificadoresPaginaWebSIRESPInicio;
+import dadosGerais.IdentificadoresPastasCompartilhadasCDIDR;
+import dadosGerais.IdentificadoresPastasCompartilhadasCDIDRLeitos;
 import dadosGerais.MesesFormatados;
 import dadosGerais.ParametrosArquivoAbsenteismoConsolidado;
 import dadosGerais.ParametrosArquivoAbsenteismoConsultaBaixado;
 import dadosGerais.ParametrosArquivoAbsenteismoExameBaixado;
 import dadosGerais.ParametrosArquivoCenso;
+import dadosGerais.ParametrosArquivoControleAbsenteismo;
 import dadosGerais.ParametrosArquivoFilasNominais;
 import interacao_externa.AcoesArquivoExcel;
 import interacao_externa.AcoesGeraisPaginaWeb;
@@ -54,6 +65,7 @@ public class Absenteismo {
 	private int anoCompetencia;
 	private int mesReferencia;
 	private int anoReferencia;
+	private String pastaBase;
 	private String pastaRaizDosArquivos;
 	private String pastaDestinoArquivos;
 	private String pastaDownloads;
@@ -68,7 +80,87 @@ public class Absenteismo {
 	String dataFormatadaFinalReferencia;
 	String dataFormatadaInicioCompetencia;
 	String dataFormatadaFinalCompetencia;
+	String pastaMonitoramentoAmbulatorialCDIDR;
+	
+	private IdentificadoresPastasCompartilhadasCDIDR diretoriosCDIDR;
 
+	public Absenteismo(String pastaBase, String pastaDownloads, String ambiente)
+	{
+		this.pastaBase = pastaBase;
+		
+		definirPastaCDIDR(ambiente);
+		
+		diretoriosCDIDR = IdentificadoresPastasCompartilhadasCDIDR.valueOf(ambiente.toUpperCase());
+		
+		pastaRaizDosArquivos = pastaMonitoramentoAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getPastaAbsenteismo();
+		
+		this.pastaDownloads = pastaDownloads;
+	}
+	
+	public Absenteismo()
+	{
+		pastaMonitoramentoAmbulatorialCDIDR = null;
+	}
+	
+	public String definirPastaCDIDR(String ambiente)
+	{
+		try {
+			
+			String documentos = Shell32Util.getFolderPath(ShlObj.CSIDL_MYDOCUMENTS);
+			
+			Reader reader = null;
+			
+			System.out.println(documentos);
+			
+			if(ambiente.equals("TESTE"))
+			{
+				//reader = new InputStreamReader(new FileInputStream(pastaBase + "\\Documents\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+				reader = new InputStreamReader(new FileInputStream(documentos + "\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+			}
+			else if(ambiente.equals("PRODUCAO"))
+			{
+				reader = new InputStreamReader(new FileInputStream(documentos + "\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+				//reader = new InputStreamReader(new FileInputStream(pastaBase + "\\Documents\\SIRESP\\parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+				//reader = new InputStreamReader(new FileInputStream("parametros_pasta.csv"), StandardCharsets.ISO_8859_1);
+			}
+			
+			Thread.sleep(5000);
+			
+			if(reader == null)
+			{
+				JOptionPane.showMessageDialog(null, "Não foi informado o ambiente da execução");
+				return "";
+			}
+			
+			CSVFormat format = CSVFormat.DEFAULT.builder().setDelimiter(';').setQuote('"').setHeader().setSkipHeaderRecord(true).setDuplicateHeaderMode(DuplicateHeaderMode.ALLOW_ALL).build();
+			
+			HashMap<String, String> mapaDePastas = new HashMap<String, String>();
+			
+			Iterable<CSVRecord> registros = format.parse(reader);
+			for(CSVRecord registro : registros)						
+			{
+				mapaDePastas.put(registro.get(0) + registro.get(1), registro.get(2));
+			}
+			
+			if(mapaDePastas.containsKey(ambiente + IdentificadoresPastasCompartilhadasCDIDR.REFERENCIA_PASTAS_AMBULATORIAL.getTextoIdentificador()))
+				pastaMonitoramentoAmbulatorialCDIDR = pastaBase + "\\" + mapaDePastas.get(ambiente + IdentificadoresPastasCompartilhadasCDIDR.REFERENCIA_PASTAS_AMBULATORIAL.getTextoIdentificador());
+			else
+			{
+				JOptionPane.showMessageDialog(null, "Não foi identificada a localização da pasta Monitoramento de leitos compartilhada");
+				return "";
+			}
+			
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			
+			JOptionPane.showMessageDialog(null, "Erro ao encontrar o arquivos de parâmetros da pasta");
+			return "";
+		}
+		
+		return "";
+   	}
+	
 	public String verificarAbsenteismo(WebDriver driver, String competenciaInicial, String competenciaFinal)
 	{			
 		formatoDataPaginaWeb = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -85,12 +177,19 @@ public class Absenteismo {
 		//definindo a formatação dos meses para permitir que seja possível criar a estrutura das pastas
 		meses = new MesesFormatados();
 		
-		
-		String[] opcoesRotina = {"Executar rotina completa", "Executar apenas consolidação"}; 
-        int escolhaRotina = JOptionPane.showOptionDialog( null, "O que deseja fazer?", "Rotinas", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoesRotina, opcoesRotina[0] );
-        
-        pastaRaizDosArquivos = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde se encontram os dados de Absenteismo", "Pasta de Destino dos Arquivos", JOptionPane.QUESTION_MESSAGE).trim();
-		pastaDownloads = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde os downloads são salvos", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();
+		int escolhaRotina;
+		if(pastaMonitoramentoAmbulatorialCDIDR == null)
+		{
+			String[] opcoesRotina = {"Executar rotina completa", "Executar apenas consolidação"}; 
+	        escolhaRotina = JOptionPane.showOptionDialog( null, "O que deseja fazer?", "Rotinas", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opcoesRotina, opcoesRotina[0] );
+	        
+	        pastaRaizDosArquivos = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde se encontram os dados de Absenteismo", "Pasta de Destino dos Arquivos", JOptionPane.QUESTION_MESSAGE).trim();
+			pastaDownloads = JOptionPane.showInputDialog(null, "Insira o caminho completo da pasta onde os downloads são salvos", "Pasta de Download", JOptionPane.QUESTION_MESSAGE).trim();	
+		}
+		else
+		{
+			escolhaRotina = 0;
+		}
 		
 		String mesInicio;
 		String anoInicio;
@@ -290,6 +389,7 @@ public class Absenteismo {
 			}
 			
 			consolidarArquivoMunicipal(entidades, mesCompetencia, anoCompetencia);
+			preencherConclusaoTarefaAbsenteismo(mesCompetencia, anoCompetencia);
 			
 			mesCompetencia++;
 			if(mesCompetencia > 12)
@@ -300,6 +400,82 @@ public class Absenteismo {
 		}
 		
 		return "";	
+	}
+	
+	private String preencherConclusaoTarefaAbsenteismo(int mesCompetencia, int anoCompetencia)
+	{
+		AcoesArquivoExcel arquivoConsolidado = new AcoesArquivoExcel(pastaMonitoramentoAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoControleAbsenteismo(), 0);
+		
+		arquivoConsolidado.abrirPlanilha(ParametrosArquivoControleAbsenteismo.NOME_PLANILHA.getDescricao(), ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice());
+		int linhaArquivo = ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice();
+		
+		String valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+		String valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		
+		while(valorMes != null && !valorMes.equals("") && !(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia))))
+		{
+			linhaArquivo++;
+			valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+			valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		}
+		
+		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
+		
+		if(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia)))
+		{
+			celulas.add(new CelulaExcel(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ABSENTEISMO_EXECUTADO.getIndice(), ParametrosArquivoControleAbsenteismo.TEXTO_SIM.getDescricao(), "String"));
+			
+			arquivoConsolidado.gravarDadosEmCelula(ParametrosArquivoControleAbsenteismo.NOME_PLANILHA.getDescricao(), celulas, false, false, 0, null);
+			arquivoConsolidado.forcarCalculos();
+		}
+		
+		return "";
+	}
+	
+	//Para executar o absenteísmo de uma competência, sua recepção deverá estar fechada, processo de consolidação de oferta e demanda e nenhuma execução de absenteísmo deverá ter ocorrido
+	public String consultarExecucaoTarefaAbsenteismo(int mesCompetencia, int anoCompetencia)
+	{
+		AcoesArquivoExcel arquivoConsolidado = new AcoesArquivoExcel(pastaMonitoramentoAmbulatorialCDIDR + "\\" + diretoriosCDIDR.getArquivoControleAbsenteismo(), 0);
+		
+		arquivoConsolidado.abrirPlanilha(ParametrosArquivoControleAbsenteismo.NOME_PLANILHA.getDescricao(), ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice());
+		int linhaArquivo = ParametrosArquivoControleAbsenteismo.LINHA_INICIAL_PLANILHA.getIndice();
+		
+		String valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+		String valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		
+		while(valorMes != null && !valorMes.equals("") && !(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia))))
+		{
+			linhaArquivo++;
+			valorMes = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_MES.getIndice(), "");
+			valorAno = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ANO.getIndice(), "");
+		}
+		
+		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
+		
+		String executarAbsenteismo;
+		
+		if(valorMes.equals(String.valueOf(mesCompetencia)) && valorAno.equals(String.valueOf(anoCompetencia)))
+		{
+			String recepcaoFechada = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_RECEPCAO_FECHADA.getIndice(), "");
+			
+			if(recepcaoFechada.equals(ParametrosArquivoControleAbsenteismo.TEXTO_SIM.getDescricao()))
+			{
+				executarAbsenteismo = arquivoConsolidado.getValorDaCelulaComoString(linhaArquivo, ParametrosArquivoControleAbsenteismo.INDICE_COLUNA_ABSENTEISMO_EXECUTADO.getIndice(), "");
+				if(executarAbsenteismo.equals(ParametrosArquivoControleAbsenteismo.TEXTO_SIM.getDescricao()))
+					executarAbsenteismo = ParametrosArquivoControleAbsenteismo.TEXTO_NAO.getDescricao();
+				else
+					executarAbsenteismo = ParametrosArquivoControleAbsenteismo.TEXTO_SIM.getDescricao();
+			}
+			else
+				executarAbsenteismo = ParametrosArquivoControleAbsenteismo.TEXTO_NAO.getDescricao();
+			
+		}
+		else
+		{
+			executarAbsenteismo = ParametrosArquivoControleAbsenteismo.TEXTO_NAO.getDescricao();
+		}
+		
+		return executarAbsenteismo;
 	}
 	
 	private ArrayList<EntidadeAbsenteismo> lerEntidades(String nomeArquivo, int anoCompetencia)

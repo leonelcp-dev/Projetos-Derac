@@ -735,7 +735,7 @@ public class UrgenciaFinalizado
 					LocalDateTime dataHoraSolicitado = LocalDateTime.parse(registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_SOLICITACAO.getIndice()), DateTimeFormatter.ofPattern(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_SOLICITACAO.getFormato()));
 					LocalDateTime dataHoraFinalizado = LocalDateTime.parse(registro.get(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_FINALIZACAO.getIndice()), DateTimeFormatter.ofPattern(ParametrosArquivoUrgenciaRelatorioProdutividade.INDICE_COLUNA_DATA_HORA_FINALIZACAO.getFormato()));
 					
-					if(dataHoraFinalizado.getHour() >= 1 && dataHoraFinalizado.getHour() < 13)
+					if(dataHoraFinalizado.getHour() >= 1 && dataHoraFinalizado.getHour() < 7)
 						periodo = ParametrosArquivoUrgenciaRelatorioProdutividade.TEXTO_01_07_HORAS.getDescricao();
 					else if(dataHoraFinalizado.getHour() >= 7 && dataHoraFinalizado.getHour() < 13)
 						periodo = ParametrosArquivoUrgenciaRelatorioProdutividade.TEXTO_07_13_HORAS.getDescricao();
@@ -2068,7 +2068,7 @@ public class UrgenciaFinalizado
 		
 		if(tipo.equals("String"))
 			celula = new CelulaExcel(linha, coluna, valor, tipo);
-		else if(tipo.equals("Int"))
+		else if(tipo.equals("Int") || tipo.equals("Integer"))
 		{
 			try
 			{

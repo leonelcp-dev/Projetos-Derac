@@ -3,6 +3,7 @@ package dadosGerais;
 public enum IdentificadoresPastasCompartilhadasCDIDR {
 
 	REFERENCIA_PASTAS_AMBULATORIAL(0, "Ambulatorial"),
+	REFERENCIA_PASTAS_RAIZ(0, "Raiz"),
 	REFERENCIA_PASTAS_DEMANDA_REPRIMIDA_CDIDR(1, "Demanda Reprimida CDIDR"),
 	
 	TEXTO_PASTA_NOVAS_SOLICITACOES_CDR(0, "NOVAS ENTRADAS CDR"),
@@ -40,8 +41,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 	TESTE_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR(13, "Oferta e Demanda"),
 	TESTE_ARQUIVO_FERIADOS(13, "Oferta e Demanda\\Feriados.xlsx"),
 	TESTE_ARQUIVO_CONTROLE_OFERTA_DEMANDA(13, "Oferta e Demanda\\Controle Oferta Demanda.xlsx"),
-	TESTE_ARQUIVO_CONTROLE_ABSENTEISMO(13, "Oferta e Demanda\\Controle Absenteismo.xlsx"),
-	
+	TESTE_ARQUIVO_CONTROLE_ABSENTEISMO(13, "Oferta e Demanda\\Controle Absenteismo.xlsx"),	
 
 	PROD_PASTA_FILAS_NOMINAIS(0, "FILAS NOMINAIS - UNIDADES"),
 	PROD_PASTA_ABSENTEISMO(1, "01. AMBULATORIAL\\03 - ABSENTEÍSMO POR UNIDADE SOLICITANTE"),
@@ -74,7 +74,7 @@ public enum IdentificadoresPastasCompartilhadasCDIDR {
 	PROD_PASTA_RELATORIO_OFERTA_E_DEMANDA_PARA_CDIDR(13, "01 - BANCO DE DADOS\\Oferta e Demanda"),
 	PROD_ARQUIVO_FERIADOS(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda\\Feriados.xlsx"),
 	PROD_ARQUIVO_CONTROLE_OFERTA_DEMANDA(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda\\Controle Oferta Demanda.xlsx"),
-	PROD_ARQUIVO_CONTROLE_ABSENTEISMO(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Oferta e Demanda\\Controle Absenteismo.xlsx"),
+	PROD_ARQUIVO_CONTROLE_ABSENTEISMO(13, "01 - BANCO DE DADOS\\Base para Automatizacao\\Absenteismo\\Controle Absenteismo.xlsx"),
 	
 	TESTE(TESTE_PASTA_FILAS_NOMINAIS.getTextoIdentificador(),
 			TESTE_PASTA_ABSENTEISMO.getTextoIdentificador(),

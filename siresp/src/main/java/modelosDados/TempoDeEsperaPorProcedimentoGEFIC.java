@@ -30,14 +30,16 @@ public class TempoDeEsperaPorProcedimentoGEFIC
 	private int procedimentosRealizados;
 	private int realizadosPorTempoDeEspera;
 	private int pacientesNaFila;
-	private int tempoDeEspera;
+	private int tempoMedioDeEspera;
+	private int tempoMaximoDeEspera;
 	
 	public TempoDeEsperaPorProcedimentoGEFIC()
 	{
 		procedimentosRealizados = 0;
 		realizadosPorTempoDeEspera = 0;
 		pacientesNaFila = 0;
-		tempoDeEspera = 0;	
+		tempoMedioDeEspera = 0;	
+		tempoMaximoDeEspera = 0;
 	}
 	
 	public String getEspecialidade() {
@@ -146,12 +148,20 @@ public class TempoDeEsperaPorProcedimentoGEFIC
 		this.pacientesNaFila = pacientesNaFila;
 	}
 
-	public int getTempoDeEspera() {
-		return tempoDeEspera;
+	public int getTempoMedioDeEspera() {
+		return tempoMedioDeEspera;
 	}
 
-	public void setTempoDeEspera(int tempoDeEspera) {
-		this.tempoDeEspera = tempoDeEspera;
+	public void setTempoMedioDeEspera(int tempoMedioDeEspera) {
+		this.tempoMedioDeEspera = tempoMedioDeEspera;
+	}
+
+	public int getTempoMaximoDeEspera() {
+		return tempoMaximoDeEspera;
+	}
+
+	public void setTempoMaximoDeEspera(int tempoMaximoDeEspera) {
+		this.tempoMaximoDeEspera = tempoMaximoDeEspera;
 	}
 	
 }

@@ -8,6 +8,7 @@ import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.AreaReference;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.util.IOUtils;
 import org.apache.poi.xssf.usermodel.XSSFChart;
 import org.apache.poi.xssf.usermodel.XSSFDrawing;
 import org.apache.poi.xssf.usermodel.XSSFPivotTable;
@@ -88,6 +89,8 @@ public class AcoesArquivoExcel {
 	
 	public String tentarRecuperarArquivo()
 	{
+		IOUtils.setByteArrayMaxOverride(200_000_000);
+		
 		try (FileInputStream fis = new FileInputStream(getNomeDoAquivo());
 			Workbook wb = WorkbookFactory.create(fis);
 			FileOutputStream fos = new FileOutputStream(getNomeDoAquivo())) {

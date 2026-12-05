@@ -48,7 +48,12 @@ public enum ParametrosArquivoGEFICFilas {
 	
 	LINHA_INICIAL_ARQUIVO(43, 1, "Ajustado de acordo com o Java, no arquivo é a linha 2", "", ""),
 	
-	EXTENSAO_ARQUIVO_RELATORIO_BAIXADO(44, 0, "xlsx", "", "");
+	EXTENSAO_ARQUIVO_RELATORIO_BAIXADO(44, 0, "xlsx", "", ""),
+	
+	TEXTO_SITUACAO_PROCEDIMENTO_REALIZADO(45, 0, "PROCEDIMENTO REALIZADO", "", ""),
+	TEXTO_SITUACAO_CANCELADO(46, 0, "CANCELADO", "", ""),
+	TEXTO_SITUACAO_AGUARDANDO(47, 0, "AGUARDANDO", "", ""),
+	TEXTO_ENTREGA_REALIZADA(48, 0, "ENTREGA REALIZADA", "", "");
 	
 
 	private int idUnico;
