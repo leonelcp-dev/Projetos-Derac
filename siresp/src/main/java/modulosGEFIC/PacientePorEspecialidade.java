@@ -177,7 +177,9 @@ public class PacientePorEspecialidade
     	
     	for(PacientePorEspecialidadeGEFIC entradaNaFila : pacientesPorEspecialidadeGEFIC)
     	{
-    		if(!(entradaNaFila.getEspecialidade().trim().equals("") && entradaNaFila.getSubespecialidade().trim().equals("") && entradaNaFila.getTotalPacientes().trim().equals("")))
+    		System.out.println("Linha: " + entradaNaFila.getEspecialidade().trim() + "---" + entradaNaFila.getSubespecialidade().trim());
+    		
+    		if(!(entradaNaFila.getEspecialidade().trim().equals("") && entradaNaFila.getSubespecialidade().trim().equals("")))
     		{
     			if(pacientesPorEstabelecimento.containsKey(entradaNaFila.getEstabelecimento()))
 	    		{

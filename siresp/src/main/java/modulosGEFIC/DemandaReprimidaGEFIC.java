@@ -287,6 +287,10 @@ public class DemandaReprimidaGEFIC
 		System.out.println(areaTabelaDinamica);
 		arquivoDemandaReprimida.atualizarTabelasDinamicas(ParametrosArquivoGEFICDemandaReprimida.NOME_DINAMICA_PROCEDIMENTO.getDescricao(), ParametrosArquivoGEFICDemandaReprimida.NOME_PLANILHA.getDescricao(), areaTabelaDinamica);
 		
+		areaTabelaDinamica = ParametrosArquivoGEFICDemandaReprimida.AREA_PARA_TABELA_DINAMICA_PROCEDIMENTO_POR_ESTABELECIMENTO.getDescricao() + (ultimaLinhaPreenchida + 1);
+		System.out.println(areaTabelaDinamica);
+		arquivoDemandaReprimida.atualizarTabelasDinamicas(ParametrosArquivoGEFICDemandaReprimida.NOME_DINAMICA_PROCEDIMENTO_POR_ESTABELECIMENTO.getDescricao(), ParametrosArquivoGEFICDemandaReprimida.NOME_PLANILHA.getDescricao(), areaTabelaDinamica);
+		
 		return "";
 	}
 	
@@ -338,9 +342,9 @@ public class DemandaReprimidaGEFIC
 		nomeArquivo = data.getYear() + "\\" + meses.getMeses().get(data.getMonthValue() - 1).getMesNumero() + " - " + Utils.primeiraMaiuscula(meses.getMeses().get(data.getMonthValue() - 1).getMesDescricao()) + " de " + data.getYear() + "\\" + data.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 		
 		if(ehOPM)
-			nomeArquivo += "\\" + ParametrosArquivoGEFICFilas.NOME_ARQUIVO_FILA_OPM.getDescricao().replace(ParametrosArquivoGEFICFilas.MASCARA_DATA_DOWNLOAD.getDescricao(), data.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))).replace(ParametrosArquivoGEFICFilas.MASCARA_STATUS.getDescricao(), IdentificadoresPaginaWebGEFIC.TEXTO_STATUS_TODOS.getTextoIdentificador());
+			nomeArquivo += "\\" + ParametrosArquivoGEFICFilas.NOME_ARQUIVO_FILA_OPM.getDescricao().replace(ParametrosArquivoGEFICFilas.MASCARA_DATA_DOWNLOAD.getDescricao(), data.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))).replace(ParametrosArquivoGEFICFilas.MASCARA_STATUS.getDescricao(), IdentificadoresPaginaWebGEFIC.TEXTO_STATUS_AGUARDANDO_NA_FILA.getTextoIdentificador());
 		else
-			nomeArquivo += "\\" + ParametrosArquivoGEFICFilas.NOME_ARQUIVO_FILA_GERAL.getDescricao().replace(ParametrosArquivoGEFICFilas.MASCARA_DATA_DOWNLOAD.getDescricao(), data.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))).replace(ParametrosArquivoGEFICFilas.MASCARA_STATUS.getDescricao(), IdentificadoresPaginaWebGEFIC.TEXTO_STATUS_TODOS.getTextoIdentificador());
+			nomeArquivo += "\\" + ParametrosArquivoGEFICFilas.NOME_ARQUIVO_FILA_GERAL.getDescricao().replace(ParametrosArquivoGEFICFilas.MASCARA_DATA_DOWNLOAD.getDescricao(), data.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))).replace(ParametrosArquivoGEFICFilas.MASCARA_STATUS.getDescricao(), IdentificadoresPaginaWebGEFIC.TEXTO_STATUS_AGUARDANDO_NA_FILA.getTextoIdentificador());
 		
 		String caminhoArquivo = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getPastaArquivosBaixados() + "\\" + nomeArquivo;
 		

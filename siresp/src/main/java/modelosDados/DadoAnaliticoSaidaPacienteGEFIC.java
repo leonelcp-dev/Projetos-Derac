@@ -2,36 +2,30 @@ package modelosDados;
 
 public class DadoAnaliticoSaidaPacienteGEFIC {
 	
-	private String siglaEstabelecimento;
-	
-	@ExcelColumn(header = "Unidade")
-	private String estabelecimento;
-	
-	@ExcelColumn(header = "Competência", pattern = "mmm/yyyy")
-	private String competencia;
-	
 	@ExcelColumn(header = "Paciente")
 	private String paciente;
 	
-	@ExcelColumn(header = "Data de Saída", pattern = "dd/mm/yyyy")
+	@ExcelColumn(header = "Data saída", pattern = "dd/mm/yyyy")
 	private String dataSaida;
 	
-	@ExcelColumn(header = "Motivo da Saída")
+	@ExcelColumn(header = "Motivo saída")
 	private String motivoSaida;
 	
-	@ExcelColumn(header = "Data de Nascimento", pattern = "dd/mm/yyyy")
+	@ExcelColumn(header = "Data nascimento", pattern = "dd/mm/yyyy")
 	private String dataNascimento;
 	
 	@ExcelColumn(header = "Idade")
 	private String idade;
+	
+	@ExcelColumn(header = "Especialidade")
 	private String especialidade;
+	
+	@ExcelColumn(header = "Subespecialidade")
 	private String subespecialidade;
 	
 	@ExcelColumn(header = "Procedimento")
 	private String procedimento;
 	
-	@ExcelColumn(header = "Observação")
-	private String Observacao;
 	
 	private String competenciaOrdenacao;
 	private String dataSaidaOrdenacao;
@@ -98,38 +92,6 @@ public class DadoAnaliticoSaidaPacienteGEFIC {
 
 	public void setProcedimento(String procedimento) {
 		this.procedimento = procedimento;
-	}
-
-	public String getSiglaEstabelecimento() {
-		return siglaEstabelecimento;
-	}
-
-	public void setSiglaEstabelecimento(String siglaEstabelecimento) {
-		this.siglaEstabelecimento = siglaEstabelecimento;
-	}
-
-	public String getEstabelecimento() {
-		return estabelecimento;
-	}
-
-	public void setEstabelecimento(String estabelecimento) {
-		this.estabelecimento = estabelecimento;
-	}
-
-	public String getObservacao() {
-		return Observacao;
-	}
-
-	public void setObservacao(String observacao) {
-		Observacao = observacao;
-	}
-
-	public String getCompetencia() {
-		return competencia;
-	}
-
-	public void setCompetencia(String competencia) {
-		this.competencia = competencia;
 	}
 
 	public String getCompetenciaOrdenacao() {

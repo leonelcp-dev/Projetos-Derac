@@ -17,6 +17,8 @@ public enum ParametrosArquivoGEFICSaidaPacientesAnalitico {
 	INDICE_COLUNA_SUBESPECIALIDADE(6, 6, "Subespecialidade", "String", ""),
 	INDICE_COLUNA_PROCEDIMENTO(7, 7, "Procedimento", "String", ""),
 	
+	NOME_PLANILHA(41, 0, "saidas_pacientes", "", ""),
+	
 	TEXTO_MOTIVO_OUTROS(42, 0, "OUTROS", "", ""),
 	
 	LINHA_INICIAL_ARQUIVO(43, 1, "Ajustado de acordo com o Java, no arquivo é a linha 2", "", ""),

@@ -351,6 +351,7 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    	ArrayList<CelulaExcel> celulasPlanilhaAnalise = new ArrayList<CelulaExcel>();
 			    	ArrayList<CelulaExcel> celulasPlanilhaCirurgiasRealizadas = new ArrayList<CelulaExcel>();
 			    	ArrayList<CelulaExcel> celulasPlanilhaCirurgiasNaoRealizadas = new ArrayList<CelulaExcel>();
+			    	ArrayList<CelulaExcel> celulasPlanilhaComplementos = new ArrayList<CelulaExcel>();
 			    	
 			    	int linhaPlanilhaAnalise = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_ANALISE.getIndice();
 			    	int linhaPlanilhaCirurgiasRealizadas = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice();
@@ -359,21 +360,56 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    	int qtdeCirurgiasRealizadasNoTempo = 0;
 			    	int qtdeProcedimentosComCirurgiasRealizadasNoTempo = 0;
 			    	int qtdeProcedimentosSemCirurgiasRealizadasNoTempo = 0;
+			    	int qtdeProcedimentosComCirurgiasRealizadas = 0;
+			    	int qtdeProcedimentosComReducaoDeTempoMedio = 0;
+			    	int qtdeProcedimentosComReducaoDeTempoMaximo = 0;
 			    	
 			    	for(TempoDeEsperaPorProcedimentoGEFIC entradaNaFila : temposEsperaProcedimentoAnterior)
 			    	{
+			    		entradaNaFila.setTempoMedioDeEspera(Integer.parseInt(entradaNaFila.getTempoMedioEspera()));
+			    		entradaNaFila.setTempoMaximoDeEspera(Integer.parseInt(entradaNaFila.getTempoMaximoEspera()));
+			    		
 			    		if(temposDeEsperaAtual.containsKey(entradaNaFila.getProcedimento()))
 			    		{
 			    			TempoDeEsperaPorProcedimentoGEFIC tempoDoProcedimento = temposDeEsperaAtual.get(entradaNaFila.getProcedimento());
+			    			tempoDoProcedimento.setUtilizadoNaComparacao(true);
 	
+			    			//System.out.println("anterior: " + entradaNaFila.getTempoMedioDeEspera() + " atual " + tempoDoProcedimento.getTempoMedioDeEspera());
+			    			
+			    			if(entradaNaFila.getTempoMedioDeEspera() > tempoDoProcedimento.getTempoMedioDeEspera())
+			    			{
+			    				entradaNaFila.setSituacaoTempoMedioDeEspera(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_DIMINUIU.getDescricao());
+			    				if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
+				    			{
+			    					qtdeProcedimentosComReducaoDeTempoMedio++;
+				    			}
+			    			}
+			    			else if(entradaNaFila.getTempoMedioDeEspera() < tempoDoProcedimento.getTempoMedioDeEspera())
+			    				entradaNaFila.setSituacaoTempoMedioDeEspera(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_AUMENTOU.getDescricao());
+			    			else
+			    				entradaNaFila.setSituacaoTempoMedioDeEspera(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_MANTEVE.getDescricao());
+			    			
+			    			if(entradaNaFila.getTempoMaximoDeEspera() > tempoDoProcedimento.getTempoMaximoDeEspera())
+			    			{
+			    				entradaNaFila.setSituacaoTempoMaximoDeEspera(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_DIMINUIU.getDescricao());
+			    				if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
+				    			{
+			    					qtdeProcedimentosComReducaoDeTempoMaximo++;
+				    			}
+			    			}
+			    			else if(entradaNaFila.getTempoMaximoDeEspera() < tempoDoProcedimento.getTempoMaximoDeEspera())
+			    				entradaNaFila.setSituacaoTempoMaximoDeEspera(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_AUMENTOU.getDescricao());
+			    			else
+			    				entradaNaFila.setSituacaoTempoMedioDeEspera(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_MANTEVE.getDescricao());
+			    			
 			    			entradaNaFila.setProcedimentosRealizados(tempoDoProcedimento.getProcedimentosRealizados());
 			    			entradaNaFila.setRealizadosPorTempoDeEspera(tempoDoProcedimento.getRealizadosPorTempoDeEspera());
 			    			entradaNaFila.setPacientesNaFila(tempoDoProcedimento.getPacientesNaFila());
 			    			entradaNaFila.setTempoMedioDeEspera(tempoDoProcedimento.getTempoMedioDeEspera());
 			    			entradaNaFila.setTempoMaximoDeEspera(tempoDoProcedimento.getTempoMaximoDeEspera());
-			    			
+		    			
 	
-			    			if(entradaNaFila.getRealizadosPorTempoDeEspera() == 0)
+			    			if(entradaNaFila.getProcedimentosRealizados() == 0)
 			    			{
 				    			if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
 				    			{
@@ -384,18 +420,20 @@ public class AnaliseTempoDeEsperaPorProcedimento
 				    			}
 			    			}
 			    			
-			    			if(entradaNaFila.getRealizadosPorTempoDeEspera() > 0)
+
+			    			if(entradaNaFila.getProcedimentosRealizados() > 0)
 			    			{
 			    				if(quantidadeAnalisada <= quantidadeMaximaDeAnalise)
 				    			{
 			    					celulasPlanilhaCirurgiasRealizadas.addAll(criarLinhaCirurgiaRealizada(entradaNaFila, linhaPlanilhaCirurgiasRealizadas, ehOPM));
-			    					qtdeProcedimentosComCirurgiasRealizadasNoTempo++;
+			    					qtdeProcedimentosComCirurgiasRealizadas += entradaNaFila.getProcedimentosRealizados();
 			    					
 			    					linhaPlanilhaCirurgiasRealizadas++;
 				    			}
-			    				
-			    				qtdeCirurgiasRealizadasNoTempo++;
 			    			}
+			    			
+			    			if(entradaNaFila.getRealizadosPorTempoDeEspera() > 0)
+			    				qtdeProcedimentosComCirurgiasRealizadasNoTempo += entradaNaFila.getRealizadosPorTempoDeEspera();
 			    		}
 			    		else
 			    		{
@@ -404,6 +442,8 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    			entradaNaFila.setPacientesNaFila(0);
 			    			entradaNaFila.setTempoMedioDeEspera(0);
 			    			entradaNaFila.setTempoMaximoDeEspera(0);
+			    			entradaNaFila.setSituacaoTempoMedioDeEspera("-");
+			    			entradaNaFila.setSituacaoTempoMaximoDeEspera("-");
 			    		}
 			    		
 			    		celulasPlanilhaAnalise.addAll(criarLinhaFilaNominal(entradaNaFila, linhaPlanilhaAnalise));
@@ -412,8 +452,29 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			    		quantidadeAnalisada++;
 			    	}
 			    	
+			    	for(String chave : temposDeEsperaAtual.keySet())
+			    	{
+			    		TempoDeEsperaPorProcedimentoGEFIC tempoDoProcedimento = temposDeEsperaAtual.get(chave);
+			    		
+			    		if(!tempoDoProcedimento.isUtilizadoNaComparacao())
+			    		{
+			    			tempoDoProcedimento.setSituacaoTempoMedioDeEspera("-");
+			    			tempoDoProcedimento.setSituacaoTempoMaximoDeEspera("-");
+			    			
+			    			if(tempoDoProcedimento.getRealizadosPorTempoDeEspera() > 0)
+			    			{
+			    				qtdeProcedimentosComCirurgiasRealizadasNoTempo += tempoDoProcedimento.getProcedimentosRealizados();
+			    			}
+			    			
+			    			celulasPlanilhaAnalise.addAll(criarLinhaFilaNominal(tempoDoProcedimento, linhaPlanilhaAnalise));
+			    			linhaPlanilhaAnalise++;
+			    		}
+			    	}
+			    	
 			    	celulasPlanilhaCirurgiasNaoRealizadas.addAll(criarCabecalhoCirurgiaNaoRealizada(qtdeProcedimentosSemCirurgiasRealizadasNoTempo, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice() - 1, ehOPM));
-			    	celulasPlanilhaCirurgiasRealizadas.addAll(criarCabecalhoCirurgiaRealizada(cirurgiasRealizadas.size(), qtdeCirurgiasRealizadasNoTempo, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice() - 1, ehOPM));
+			    	celulasPlanilhaCirurgiasRealizadas.addAll(criarCabecalhoCirurgiaRealizada(cirurgiasRealizadas.size(), qtdeProcedimentosComCirurgiasRealizadas, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice() - 1, ehOPM));
+			    	celulasPlanilhaComplementos.addAll(criarLinhaTemposDeEspera(dataProcessamento, Math.min(quantidadeAnalisada, quantidadeMaximaDeAnalise), qtdeProcedimentosComReducaoDeTempoMedio, qtdeProcedimentosComReducaoDeTempoMaximo));
+			    	celulasPlanilhaComplementos.addAll(criarLinhaConclusao(cirurgiasRealizadas.size(), qtdeProcedimentosComCirurgiasRealizadasNoTempo, ehOPM, entidade.getNomeGEFIC()));
 			    	
 			    	String pastaArquivoVazio = pastaBaseDadosGEFIC + "\\" + diretoriosCDIDR.getPastaAutomatizacao();
 			    	Arquivo arquivo = new Arquivo(pastaArquivoVazio, diretoriosCDIDR.getArquivoAnaliseTempoDeEsperaPorProcedimentoVazio());
@@ -431,6 +492,9 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			       	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_CIRURGIAS_REALIZADAS.getDescricao(), celulasPlanilhaCirurgiasRealizadas, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_REALIZADAS.getIndice(), null);
 			    	
 			       	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getDescricao(), celulasPlanilhaCirurgiasNaoRealizadas, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_CIRURGIAS_NAO_REALIZADAS.getIndice(), null);
+			       	
+			       	arquivoExcel.gravarDadosEmCelula(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_COMPLEMENTOS.getDescricao(), celulasPlanilhaComplementos, true, false, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_COMPLEMENTOS_TEMPO_DE_ESPERA.getIndice(), null);
+			       	arquivoExcel.setAlturaDaLinha(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.NOME_PLANILHA_COMPLEMENTOS.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_COMPLEMENTOS_CIRURGIAS_REALIZADOS_COM_MAIOR_TEMPO_DE_ESPERA.getIndice(), 63 * 120);
 				}
 			}
 		}
@@ -477,6 +541,8 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_PACIENTES_NA_FILA.getIndice(), entradaNaFila.getPacientesNaFila(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_PACIENTES_NA_FILA.getTipo()));
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getIndice(), entradaNaFila.getTempoMedioDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MEDIO_DE_ESPERA.getTipo()));
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getIndice(), entradaNaFila.getTempoMaximoDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_TEMPO_MAXIMO_DE_ESPERA.getTipo()));
+		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_SITUACAO_TEMPO_MEDIO_DE_ESPERA.getIndice(), entradaNaFila.getSituacaoTempoMedioDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_SITUACAO_TEMPO_MEDIO_DE_ESPERA.getTipo()));
+		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_SITUACAO_TEMPO_MAXIMO_DE_ESPERA.getIndice(), entradaNaFila.getSituacaoTempoMaximoDeEspera(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_SITUACAO_TEMPO_MAXIMO_DE_ESPERA.getTipo()));
 		
 		return celulas;
 	}
@@ -487,9 +553,9 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		
 		String textoDaLinha = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ITEM_CIRURGIAS_REALIZADAS.getDescricao();
 		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_DESCRICAO_PROCEDIMENTO.getDescricao(), entradaNaFila.getProcedimento());
-		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_QUANTIDADE_CIRURGIAS_REALIZADAS.getDescricao(), "" + entradaNaFila.getRealizadosPorTempoDeEspera());
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_QUANTIDADE_CIRURGIAS_REALIZADAS.getDescricao(), "" + entradaNaFila.getProcedimentosRealizados());
 		
-		if(entradaNaFila.getRealizadosPorTempoDeEspera() == 1)
+		if(entradaNaFila.getProcedimentosRealizados() == 1)
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_CIRURGIA_REALIZADA_PROCEDIMENTO.getDescricao(), "");
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_CIRURGIA_REALIZADA_PROCEDIMENTO.getDescricao(), "s");
@@ -517,12 +583,19 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PACIENTES.getDescricao(), "s");
 		
-		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_DIAS_DE_ESPERA.getDescricao(), "" + entradaNaFila.getTempoMaximoDeEspera());
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_MEDIA_DIAS_DE_ESPERA.getDescricao(), "" + entradaNaFila.getTempoMedioDeEspera());
 		
 		if(entradaNaFila.getTempoMedioDeEspera() == 1)
-			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO.getDescricao(), "");
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO_MEDIO.getDescricao(), "");
 		else
-			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO.getDescricao(), "s");
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO_MEDIO.getDescricao(), "s");
+		
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_MAXIMO_DIAS_DE_ESPERA.getDescricao(), "" + entradaNaFila.getTempoMaximoDeEspera());
+		
+		if(entradaNaFila.getTempoMaximoDeEspera() == 1)
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO_MAXIMO.getDescricao(), "");
+		else
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_TEMPO_MAXIMO.getDescricao(), "s");
 		
 		if(ehOPM)
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ENTREGA.getDescricao());
@@ -550,6 +623,8 @@ public class AnaliseTempoDeEsperaPorProcedimento
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ENTREGA.getDescricao());
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIA.getDescricao());
+		
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_QUANTIDADE_ANALISADA.getDescricao(), Utils.numeroPorExtenso(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.QUANTIDADE_MAXIMA_ANALISE.getIndice()));
 		
 		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_CIRURGIAS_NAO_REALIZADAS.getIndice(), textoDaLinha, "String"));
 		
@@ -585,7 +660,90 @@ public class AnaliseTempoDeEsperaPorProcedimento
 		else
 			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIA.getDescricao());
 		
-		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_CIRURGIAS_NAO_REALIZADAS.getIndice(), textoDaLinha, "String"));
+		celulas.add(new CelulaExcel(linha, ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_CIRURGIAS_REALIZADAS.getIndice(), textoDaLinha, "String"));
+		
+		return celulas;
+	}
+	
+	private ArrayList<CelulaExcel> criarLinhaTemposDeEspera(LocalDate dataAnalise, int qtdeAnalisada, int qtdeTempoMedioMenor, int qtdeTempoMaximoMenor)
+	{
+		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
+		
+		String textoDaLinha = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_TEMPO_ESPERA.getDescricao();
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_QUANTIDADE_ANALISADA.getDescricao(), "" + qtdeAnalisada);
+		
+		LocalDate competenciaAnterior = dataAnalise.minusMonths(1);
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_MES_ANO_ATUAL.getDescricao(), "" + meses.getMeses().get(dataAnalise.getMonthValue() - 1).getMesDescricao().toLowerCase() + " de " + dataAnalise.getYear());
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_MES_ANO_ANTERIOR.getDescricao(), "" + meses.getMeses().get(competenciaAnterior.getMonthValue() - 1).getMesDescricao().toLowerCase() + " de " + competenciaAnterior.getYear());
+		
+		if(qtdeTempoMedioMenor == 0)
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_SITUACAO_TEMPO_MEDIO_DE_ESPERA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_SEM_REDUCAO_TEMPO_MEDIO_DE_ESPERA.getDescricao());
+		}
+		else
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_SITUACAO_TEMPO_MEDIO_DE_ESPERA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_COM_REDUCAO_TEMPO_MEDIO_DE_ESPERA.getDescricao());
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_QUANTIDADE_PROCEDIMENTOS.getDescricao(), "" + qtdeTempoMedioMenor);
+			if(qtdeTempoMedioMenor > 1)
+				textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PROCEDIMENTOS.getDescricao(), "s");
+			else
+				textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PROCEDIMENTOS.getDescricao(), "");
+		}
+		
+		if(qtdeTempoMaximoMenor == 0)
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_SITUACAO_TEMPO_MAXIMO_DE_ESPERA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_SEM_REDUCAO_TEMPO_MAXIMO_DE_ESPERA.getDescricao());
+		}
+		else
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_SITUACAO_TEMPO_MAXIMO_DE_ESPERA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_COM_REDUCAO_TEMPO_MAXIMO_DE_ESPERA.getDescricao());
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_QUANTIDADE_PROCEDIMENTOS.getDescricao(), "" + qtdeTempoMaximoMenor);
+			if(qtdeTempoMaximoMenor > 1)
+				textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PROCEDIMENTOS.getDescricao(), "s");
+			else
+				textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PROCEDIMENTOS.getDescricao(), "");
+		}
+				
+		celulas.add(new CelulaExcel(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_COMPLEMENTOS_TEMPO_DE_ESPERA.getIndice(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_COMPLEMENTOS.getIndice(), textoDaLinha, "String"));
+		
+		return celulas;
+	}
+	
+	private ArrayList<CelulaExcel> criarLinhaConclusao(int qtdeRealizada, int qtdeRealizadaNoTempo, boolean ehOPM, String estabelecimento)
+	{
+		ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
+		
+		String textoDaLinha = ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIAS_REALIZADAS_NO_TEMPO.getDescricao();
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TOTAL_REALIZADO.getDescricao(), "" + qtdeRealizada);
+		
+		if(ehOPM)
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_ENTREGA.getDescricao());
+		else
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TIPO_FILA.getDescricao(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.TEXTO_CIRURGIA.getDescricao());
+
+		if(qtdeRealizada == 1)
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_CIRURGIA_REALIZADA_PROCEDIMENTO.getDescricao(), "");
+		}
+		else
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_CIRURGIA_REALIZADA_PROCEDIMENTO.getDescricao(), "s");
+		}
+		
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_TOTAL_REALIZADO_NO_TEMPO.getDescricao(), "" + qtdeRealizadaNoTempo);
+		
+		if(qtdeRealizadaNoTempo == 1)
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PROCEDIMENTOS.getDescricao(), "");
+		}
+		else
+		{
+			textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_PLURAL_LETRA_S_PROCEDIMENTOS.getDescricao(), "s");
+		}
+		
+		textoDaLinha = textoDaLinha.replaceAll(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.MASCARA_ESTABELECIMENTO.getDescricao(), estabelecimento);
+				
+		celulas.add(new CelulaExcel(ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.LINHA_INICIAL_PLANILHA_COMPLEMENTOS_CIRURGIAS_REALIZADOS_COM_MAIOR_TEMPO_DE_ESPERA.getIndice(), ParametrosArquivoGEFICAnaliseTempoDeEsperaPorProcedimento.INDICE_COLUNA_DESCRITIVO_COMPLEMENTOS.getIndice(), textoDaLinha, "String"));
 		
 		return celulas;
 	}

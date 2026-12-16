@@ -7,6 +7,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.HashMap;
 
 import javax.swing.JOptionPane;
@@ -43,6 +44,7 @@ import modulos.RemoverDuplicadoDeFila;
 import modulos.UrgenciaAguardando;
 import modulos.UrgenciaFinalizado;
 import modulosGEFIC.AnaliseTempoDeEsperaPorProcedimento;
+import modulosGEFIC.ClassificacaoFilaGEFIC;
 import modulosGEFIC.ConsolidadoGEFIC;
 import modulosGEFIC.DemandaReprimidaGEFIC;
 import modulosGEFIC.FilasNominaisGEFIC;
@@ -253,6 +255,8 @@ public class InteracaoComGEFICPaginaInicial
 	        	relatorioGEFIC.baixarTempoMedioDeEspera(driver, false, dataExecucao);
 	        	relatorioGEFIC.baixarTempoMedioDeEspera(driver, true, dataExecucao);
 	        	
+	        	relatorioGEFIC.baixarTransferencias(driver, false, dataExecucao);
+	        	
 	        	FilasNominaisGEFIC filaNominalGEFIC = new FilasNominaisGEFIC("C:\\Users\\" + nomeUsuario, ambiente, false);
 	        	
 	        	String dataExecucaoString = dataExecucao.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
@@ -276,10 +280,42 @@ public class InteracaoComGEFICPaginaInicial
 	    		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, false);
 	    		analiseTempoDeEsperaPorProcedimento.gerarAnaliseRelacaoTempoDeEsperaPorProcedimento(competenciaString, dataExecucaoString, true);
 	    		
-	    		DemandaReprimidaGEFIC demandaReprimida = new DemandaReprimidaGEFIC(nomeUsuario, ambiente, false, null);
+	    		DemandaReprimidaGEFIC demandaReprimida = new DemandaReprimidaGEFIC("C:\\Users\\" + nomeUsuario, ambiente, false, null);
 	    		
 	    		demandaReprimida.gerarDemandaReprimida(competenciaString, dataExecucaoString, false);
 	    		demandaReprimida.gerarDemandaReprimida(competenciaString, dataExecucaoString, true);
+        	}
+        }
+        else if(escolha == 2)
+        {
+        	AcoesGeraisPaginaWeb paginaWeb = new AcoesGeraisPaginaWeb();
+        	
+        	String retorno;
+        	
+        	driver.get(paginaInicial);
+        	retorno = InteracaoComGEFICPaginaInicial.acessarGEFIC(driver, paginaWeb, paginaInicial, usuarioComum, senhaUsuarioComum);
+        	if(retorno.equals(""))
+        	{
+        		String pastaBase = "C:\\Users\\" + nomeUsuario;
+            	String pastaDownloads = "C:\\Users\\" + nomeUsuario + "\\Downloads";
+            	
+            	LocalDate dataInicial = LocalDate.of(2026, 6, 1);
+        		LocalDate hoje = LocalDate.now();
+
+        		LocalDate dataAnalise = dataInicial.with(TemporalAdjusters.lastDayOfMonth());
+
+        		while(dataAnalise.isBefore(hoje))
+        		{
+	        	
+		        	RelatoriosGEFIC relatorioGEFIC = new RelatoriosGEFIC(pastaBase, pastaDownloads, ambiente);
+		        	
+		        	//relatorioGEFIC.baixarTransferencias(driver, false, dataAnalise);
+		        	relatorioGEFIC.baixarSaidas(driver, false, dataAnalise);
+		        	relatorioGEFIC.baixarSaidas(driver, true, dataAnalise);
+		        	
+		        	dataInicial = dataInicial.plusMonths(1);
+					dataAnalise = dataInicial.with(TemporalAdjusters.lastDayOfMonth());
+        		}
         	}
         }
        

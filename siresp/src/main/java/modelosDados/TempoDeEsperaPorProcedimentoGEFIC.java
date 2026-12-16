@@ -1,5 +1,7 @@
 package modelosDados;
 
+import dadosGerais.ParametrosArquivoGEFICTempoDeEsperaPorProcedimento;
+
 public class TempoDeEsperaPorProcedimentoGEFIC 
 {
 
@@ -32,6 +34,10 @@ public class TempoDeEsperaPorProcedimentoGEFIC
 	private int pacientesNaFila;
 	private int tempoMedioDeEspera;
 	private int tempoMaximoDeEspera;
+	private String situacaoTempoMedioDeEspera;
+	private String situacaoTempoMaximoDeEspera;
+	
+	private boolean utilizadoNaComparacao;
 	
 	public TempoDeEsperaPorProcedimentoGEFIC()
 	{
@@ -40,6 +46,7 @@ public class TempoDeEsperaPorProcedimentoGEFIC
 		pacientesNaFila = 0;
 		tempoMedioDeEspera = 0;	
 		tempoMaximoDeEspera = 0;
+		utilizadoNaComparacao = false;
 	}
 	
 	public String getEspecialidade() {
@@ -146,6 +153,7 @@ public class TempoDeEsperaPorProcedimentoGEFIC
 
 	public void setPacientesNaFila(int pacientesNaFila) {
 		this.pacientesNaFila = pacientesNaFila;
+		this.quantidadePacientes = Integer.toString(pacientesNaFila);
 	}
 
 	public int getTempoMedioDeEspera() {
@@ -154,6 +162,7 @@ public class TempoDeEsperaPorProcedimentoGEFIC
 
 	public void setTempoMedioDeEspera(int tempoMedioDeEspera) {
 		this.tempoMedioDeEspera = tempoMedioDeEspera;
+		this.tempoMedioEspera = Integer.toString(tempoMedioDeEspera) + " " + ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.TEXTO_DIAS.getDescricao();
 	}
 
 	public int getTempoMaximoDeEspera() {
@@ -162,6 +171,30 @@ public class TempoDeEsperaPorProcedimentoGEFIC
 
 	public void setTempoMaximoDeEspera(int tempoMaximoDeEspera) {
 		this.tempoMaximoDeEspera = tempoMaximoDeEspera;
+		this.tempoMaximoEspera = Integer.toString(tempoMaximoDeEspera) + " " + ParametrosArquivoGEFICTempoDeEsperaPorProcedimento.TEXTO_DIAS.getDescricao();
 	}
-	
+
+	public String getSituacaoTempoMedioDeEspera() {
+		return situacaoTempoMedioDeEspera;
+	}
+
+	public void setSituacaoTempoMedioDeEspera(String situacaoTempoMedioDeEspera) {
+		this.situacaoTempoMedioDeEspera = situacaoTempoMedioDeEspera;
+	}
+
+	public String getSituacaoTempoMaximoDeEspera() {
+		return situacaoTempoMaximoDeEspera;
+	}
+
+	public void setSituacaoTempoMaximoDeEspera(String situacaoTempoMaximoDeEspera) {
+		this.situacaoTempoMaximoDeEspera = situacaoTempoMaximoDeEspera;
+	}
+
+	public boolean isUtilizadoNaComparacao() {
+		return utilizadoNaComparacao;
+	}
+
+	public void setUtilizadoNaComparacao(boolean utilizadoNaComparacao) {
+		this.utilizadoNaComparacao = utilizadoNaComparacao;
+	}
 }

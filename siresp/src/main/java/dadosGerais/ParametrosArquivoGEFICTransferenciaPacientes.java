@@ -9,16 +9,21 @@ public enum ParametrosArquivoGEFICTransferenciaPacientes {
 		
 	INDICE_COLUNA_PACIENTE(0, 0, "Paciente", "String", ""),
 	INDICE_COLUNA_CPF(1, 1, "Cpf", "String", ""),
-	INDICE_COLUNA_DATA_TRANSFERENCIA(2, 2, "Data Transferência", "String", ""),
+	INDICE_COLUNA_DATA_TRANSFERENCIA(2, 2, "Data Transferência", "Date", "dd/MM/yyyy"),
 	INDICE_COLUNA_ESPECIALIDADE(3, 3, "Especialidade", "String", ""),
 	INDICE_COLUNA_SUBESPECIALIDADE(4, 4, "Subespecialidade", "String", ""),
 	INDICE_COLUNA_PROCEDIMENTO(5, 5, "Procedimento", "String", ""),
 	INDICE_COLUNA_ESTABELECIMENTO_ORIGEM(6, 6, "Estabelecimento Origem", "String", ""),
 	INDICE_COLUNA_ESTABELECIMENTO_DESTINO(7, 7, "Estabelecimento Destino", "String", ""),
+	INDICE_COLUNA_ORDEM_DA_TRANSFERENCIA(8, 8, "Ordem da Transferência", "String", ""),
+	
+	NOME_PLANILHA(42, 0, "transferencias_pacientes", "", ""),
 	
 	LINHA_INICIAL_ARQUIVO(43, 1, "Ajustado de acordo com o Java, no arquivo é a linha 2", "", ""),
 	
-	EXTENSAO_ARQUIVO_RELATORIO_BAIXADO(44, 0, "xlsx", "", "");
+	EXTENSAO_ARQUIVO_RELATORIO_BAIXADO(44, 0, "xlsx", "", ""),
+	TEXTO_ORIGEM(45, 0, "ORIGEM", "", ""),
+	TEXTO_DESTINO(46, 0, "DESTINO", "", "");
 	
 
 	private int idUnico;

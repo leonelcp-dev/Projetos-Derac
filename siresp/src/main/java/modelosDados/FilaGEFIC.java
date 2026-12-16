@@ -8,6 +8,9 @@ public class FilaGEFIC
 	@ExcelColumn(header = "Paciente")
 	private String paciente;
 	
+	@ExcelColumn(header = "Nome social")
+	private String nomeSocial;
+	
 	@ExcelColumn(header = "CPF")
 	private String CPF;
 	
@@ -55,6 +58,8 @@ public class FilaGEFIC
 	
 	@ExcelColumn(header = "Situação")
 	private String situacao;
+	
+	private String situacaoProcessamentoRetroativo;
 	
 	@ExcelColumn(header = "Cidade")
 	private String cidade;
@@ -299,6 +304,22 @@ public class FilaGEFIC
 
 	public void setTempoEsperaNumerico(int tempoEsperaNumerico) {
 		this.tempoEsperaNumerico = tempoEsperaNumerico;
+	}
+
+	public String getSituacaoProcessamentoRetroativo() {
+		return situacaoProcessamentoRetroativo;
+	}
+
+	public void setSituacaoProcessamentoRetroativo(String situacaoProcessamentoRetroativo) {
+		this.situacaoProcessamentoRetroativo = situacaoProcessamentoRetroativo;
+	}
+
+	public String getNomeSocial() {
+		return nomeSocial;
+	}
+
+	public void setNomeSocial(String nomeSocial) {
+		this.nomeSocial = nomeSocial;
 	}
 	
 }

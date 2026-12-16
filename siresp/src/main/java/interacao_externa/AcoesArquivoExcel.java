@@ -317,6 +317,29 @@ public class AcoesArquivoExcel {
         }
     }
 	
+	public void setAlturaDaLinha(String planilha, int linha, int pontosAltura)
+	{
+		Path caminho = Paths.get(nomeDoAquivo); // ajuste o caminho
+		abrirPlanilha(linha, 0);
+
+        // Abrir, alterar e salvar (try-with-resources fecha tudo corretamente)
+        try {
+
+        	Row linhaArquivo = planilhaAtiva.getRow(linha);
+        	
+        	if(linhaArquivo != null)
+        		linhaArquivo.setHeightInPoints(pontosAltura);
+
+            // 4) Salvar (sobrescrevendo o mesmo arquivo)
+            try (FileOutputStream fos = new FileOutputStream(nomeDoAquivo)) {
+            	arquivoXLSX.write(fos);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+	}
+	
 	public void gravarDadosEmCelula(String planilha, ArrayList<CelulaExcel> celulas) 
 	{
         Path caminho = Paths.get(nomeDoAquivo); // ajuste o caminho

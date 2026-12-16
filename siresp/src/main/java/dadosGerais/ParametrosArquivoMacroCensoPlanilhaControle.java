@@ -24,15 +24,16 @@ public enum ParametrosArquivoMacroCensoPlanilhaControle {
 	INDICE_COLUNA_CAPS_INTEGRACAO(13, 13, "CAPS INTEGRACAO", "", ""),
 	INDICE_COLUNA_CAPS_NOVO_TEMPO(14, 14, "CAPS NOVO TEMPO", "", ""),
 	INDICE_COLUNA_CAPS_REVIVER(15, 15, "CAPS REVIVER", "", ""),
-	INDICE_COLUNA_CAPS_SUL(16, 16, "CAPS_SUL", "", ""),
+	INDICE_COLUNA_CAPS_RODA_VIVA(16, 16, "CAPS RODA VIVA", "", ""),
+	INDICE_COLUNA_CAPS_SUL(17, 17, "CAPS_SUL", "", ""),
 
-	LINHA_INICIAL_ARQUIVO(17, 1, "Ajustado de acordo com o Java, no arquivo é a linha 2", "", ""),
+	LINHA_INICIAL_ARQUIVO(18, 1, "Ajustado de acordo com o Java, no arquivo é a linha 2", "", ""),
 	
-	NOME_PLANILHA(18, 0, "Plan2", "", ""),
-	NOME_ARQUIVO(19, 0, "Processar censo.xlsm", "", ""),
+	NOME_PLANILHA(19, 0, "Plan2", "", ""),
+	NOME_ARQUIVO(20, 0, "Processar censo.xlsm", "", ""),
 	
-	EXTENSAO_ARQUIVO(20, 0, "xlsx", "", ""), 
-	TEXTO_INDICE_COLUNA(21, 0, "INDICE_COLUNA_", "", "");
+	EXTENSAO_ARQUIVO(21, 0, "xlsx", "", ""), 
+	TEXTO_INDICE_COLUNA(22, 0, "INDICE_COLUNA_", "", "");
 	
 
 	private int idUnico;

@@ -36,6 +36,7 @@ import modelosDados.EntidadeLeito;
 import modelosDados.LinhaCensoLeitos;
 import tratamentoDeArquivos.Arquivo;
 import tratamentoDeArquivos.Pasta;
+import utils.Utils;
 
 public class FilaNominalCDRNaoRegulada {
 	
@@ -260,6 +261,8 @@ public class FilaNominalCDRNaoRegulada {
 		
 		for(int i = 0; i < tiposDeBusca.length; i++)
 		{
+			verificarExistenciaDeArquivosEApagar(entidade, tiposDeBusca[i]);
+			
 			paginaWeb.selecionarItemSelect(driver, IdentificadoresPaginaWebSIRESP.ID_AMBULATORIAL_CDR_FILTRO_TIPO_CONSULTA_EXAME.getTextoIdentificador(), tiposDeBusca[i]);
 			
 			paginaWeb.clicarBotaoSubmit(driver, IdentificadoresPaginaWebSIRESP.NAME_AMBULATORIAL_CDR_BOTAO_DOWNLOAD.getTextoIdentificador(), "name");
@@ -313,6 +316,26 @@ public class FilaNominalCDRNaoRegulada {
 			
 		arquivo.mover(pastaEntidade + "\\" + arquivo.getNomeDoArquivo());
 			
+				
+		return "";
+	}
+	
+	private String verificarExistenciaDeArquivosEApagar(EntidadeCDRNaoRegulada entidade, String tipoDeBusca)
+	{
+		
+		Pasta pasta = new Pasta(pastaDestinoArquivos, true);
+			
+		String pastaEntidade = pastaDestinoArquivos + "\\" + anoCompetencia;
+			
+		pastaEntidade = pastaEntidade + "\\" + meses.getMeses().get(mesCompetencia - 1).getMesNumero() + " " + meses.getMeses().get(mesCompetencia - 1).getMesDescricao() + " " + anoCompetencia;
+		
+		pastaEntidade = pastaEntidade + "\\" + dataFormatadaPasta;
+		
+		pastaEntidade = pastaEntidade + "\\" + entidade.getDistrito();
+		
+		pastaEntidade = pastaEntidade + "\\" + tipoDeBusca.toUpperCase();
+		
+		Utils.removerArquivosPrefixo(pastaEntidade, entidade.getUnidade());
 				
 		return "";
 	}

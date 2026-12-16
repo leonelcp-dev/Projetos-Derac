@@ -194,7 +194,7 @@ public class ExcelBinder {
         return s.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static <T> List<FieldBinding> prepareBindings(Class<T> type, Map<String, Integer> headerIndex) {
+  /*  private static <T> List<FieldBinding> prepareBindings(Class<T> type, Map<String, Integer> headerIndex) {
         List<FieldBinding> bindings = new ArrayList<>();
         for (Field f : type.getDeclaredFields()) {
             ExcelColumn ann = f.getAnnotation(ExcelColumn.class);
@@ -218,6 +218,62 @@ public class ExcelBinder {
 
             bindings.add(new FieldBinding(f, colIndex, ann.required(), ann.pattern(), ann.digitsOnly()));
         }
+        return bindings;
+    }*/
+    
+    private static <T> List<FieldBinding> prepareBindings(
+            Class<T> type,
+            Map<String, Integer> headerIndex) {
+
+        List<FieldBinding> bindings = new ArrayList<>();
+
+        for (Field f : type.getDeclaredFields()) {
+
+            ExcelColumn ann = f.getAnnotation(ExcelColumn.class);
+
+            if (ann == null) continue;
+
+            int colIndex = -1;
+
+            if (!ann.header().isBlank()) {
+
+                Integer idx = headerIndex.get(normalize(ann.header()));
+
+                if (idx == null && ann.index() < 0) {
+
+                    if (ann.required()) {
+                        throw new IllegalArgumentException(
+                            "Cabeçalho obrigatório não encontrado para campo "
+                            + f.getName() + " -> '" + ann.header() + "'"
+                        );
+                    }
+
+                    // Coluna opcional ausente: ignora o campo
+                    continue;
+                }
+
+                colIndex = (idx != null) ? idx : ann.index();
+
+            } else if (ann.index() >= 0) {
+
+                colIndex = ann.index();
+
+            } else {
+
+                throw new IllegalArgumentException(
+                    "Defina header ou index para o campo " + f.getName()
+                );
+            }
+
+            bindings.add(new FieldBinding(
+                f,
+                colIndex,
+                ann.required(),
+                ann.pattern(),
+                ann.digitsOnly()
+            ));
+        }
+
         return bindings;
     }
 

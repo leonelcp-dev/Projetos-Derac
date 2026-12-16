@@ -1252,6 +1252,27 @@ public class LeitosUrgencia
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_ADMINISTRATIVO_BLOQUEADO.getIndice(), leito.getBloqueadoAdministrativo(), ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_ADMINISTRATIVO_BLOQUEADO.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_OUTROS_BLOQUEADO.getIndice(), leito.getBloqueadoOutros(), ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_OUTROS_BLOQUEADO.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_LEITOS_VAGOS.getIndice(), leito.getLeitosVagos(), ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_LEITOS_VAGOS.getTipo()));
+			
+			try 
+			{
+				int disponiveis = Integer.parseInt(leito.getTotalDisponivel());
+				
+				if(disponiveis > 0)
+				{
+					int ocupados = Integer.parseInt(leito.getTotalOcupado());
+
+					double taxaOcupacao  = 1.0 * ocupados / disponiveis * 100;
+	
+					leito.setTaxaDeOcupacao(String.format("%.2f", taxaOcupacao));
+				}
+				else
+					leito.setTaxaDeOcupacao("-");
+				
+			}catch(Exception e)
+			{
+				leito.setTaxaDeOcupacao("-");
+			}
+			
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_TAXA_DE_OCUPACAO.getIndice(), leito.getTaxaDeOcupacao(), ParametrosArquivoLeitosPlanilhaMonitoramento.INDICE_COLUNA_TAXA_DE_OCUPACAO.getTipo()));
 			
 			linhaArquivoDemanda++;
@@ -1321,6 +1342,27 @@ public class LeitosUrgencia
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_ADMINISTRATIVO_BLOQUEADO.getIndice(), leito.getBloqueadoAdministrativo(), ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_ADMINISTRATIVO_BLOQUEADO.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_OUTROS_BLOQUEADO.getIndice(), leito.getBloqueadoOutros(), ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_OUTROS_BLOQUEADO.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_LEITOS_VAGOS.getIndice(), leito.getLeitosVagos(), ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_LEITOS_VAGOS.getTipo()));
+			
+			try 
+			{
+				int disponiveis = Integer.parseInt(leito.getTotalDisponivel());
+				
+				if(disponiveis > 0)
+				{
+					int ocupados = Integer.parseInt(leito.getTotalOcupado());
+
+					double taxaOcupacao  = 1.0 * ocupados / disponiveis * 100;
+	
+					leito.setTaxaDeOcupacao(String.format("%.2f", taxaOcupacao));
+				}
+				else
+					leito.setTaxaDeOcupacao("-");
+				
+			}catch(Exception e)
+			{
+				leito.setTaxaDeOcupacao("-");
+			}
+			
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_TAXA_DE_OCUPACAO.getIndice(), leito.getTaxaDeOcupacao(), ParametrosArquivoLeitosPlanilhaConsolidado.INDICE_COLUNA_TAXA_DE_OCUPACAO.getTipo()));
 			
 			linhaArquivoDemanda++;

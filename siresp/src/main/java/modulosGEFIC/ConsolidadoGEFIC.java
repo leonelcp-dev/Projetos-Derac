@@ -56,7 +56,7 @@ import interacao_externa.AcoesGeraisPaginaWeb;
 import interacao_externa.ExcelBinder;
 import interacao_externa.AcoesGeraisPaginaWeb.OpenStrategy;
 import modelosDados.CelulaExcel;
-import modelosDados.DadoAnaliticoSaidaPacienteGEFIC;
+import modelosDados.DadoAnaliticoSaidaAgrupadoPacienteGEFIC;
 import modelosDados.DadosAcumuladosVagaZero;
 import modelosDados.EntidadeGEFIC;
 import modelosDados.IntervalosUrgencia;
@@ -649,8 +649,8 @@ public class ConsolidadoGEFIC
 		
 		paginaWeb.preencherInputTextPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_ENTRADAS_DATA_INICIAL.getTextoIdentificador(), dataInicial);
 		paginaWeb.tirarFocoDoCampoTextoPeloXPath(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_ENTRADAS_DATA_INICIAL.getTextoIdentificador());
-		paginaWeb.preencherInputTextPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPAHT_RELATORIO_ENTRADAS_DATA_FINAL.getTextoIdentificador(), dataFinal);
-		paginaWeb.tirarFocoDoCampoTextoPeloXPath(driver, IdentificadoresPaginaWebGEFIC.XPAHT_RELATORIO_ENTRADAS_DATA_FINAL.getTextoIdentificador());
+		paginaWeb.preencherInputTextPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_ENTRADAS_DATA_FINAL.getTextoIdentificador(), dataFinal);
+		paginaWeb.tirarFocoDoCampoTextoPeloXPath(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_ENTRADAS_DATA_FINAL.getTextoIdentificador());
 		
 		paginaWeb.clicarBotaoSubmit(driver, IdentificadoresPaginaWebGEFIC.ID_RELATORIO_ENTRADA_PACIENTES_BOTAO_PESQUISAR.getTextoIdentificador(), "id");
 		
@@ -761,7 +761,7 @@ public class ConsolidadoGEFIC
 		
 		while(paginaWeb.elementoEstaVisivelPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_AGUARDANDO.getTextoIdentificador()));
 		
-		paginaWeb.preencherInputTextPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_TRANSFERENCIAS_DATA_INICIAL.getTextoIdentificador(), dataInicial);
+		//paginaWeb.preencherInputTextPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_TRANSFERENCIAS_DATA_INICIAL.getTextoIdentificador(), dataInicial);
 		paginaWeb.preencherInputTextPeloXPATH(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_TRANSFERENCIAS_DATA_FINAL.getTextoIdentificador(), dataFinal);
 		paginaWeb.tirarFocoDoCampoTextoPeloXPath(driver, IdentificadoresPaginaWebGEFIC.XPATH_RELATORIO_SAIDAS_DATA_FINAL.getTextoIdentificador());
 		
@@ -908,7 +908,7 @@ public class ConsolidadoGEFIC
 		HashMap<String, HashMap<String, Integer>> quantidadeRealizadaPorMotivoPorUnidade = new HashMap<String, HashMap<String, Integer>>();
 		HashMap<String, HashMap<String, Integer>> quantidadeCanceladaPorMotivoPorUnidade = new HashMap<String, HashMap<String, Integer>>();
 		
-		ArrayList<DadoAnaliticoSaidaPacienteGEFIC> casosMotivoOutros = new ArrayList<DadoAnaliticoSaidaPacienteGEFIC>();
+		ArrayList<DadoAnaliticoSaidaAgrupadoPacienteGEFIC> casosMotivoOutros = new ArrayList<DadoAnaliticoSaidaAgrupadoPacienteGEFIC>();
 		
 		conteudoCelula = arquivoConsolidado.getValorDaCelulaComoString(linhaExcelArquivoConsolidado, ParametrosArquivoConsolidadoGEFIC.INDICE_COLUNA_INICIAL_RELATORIOS.getIndice(), "").trim();
 		while(!conteudoCelula.equals(ParametrosArquivoConsolidadoGEFIC.TEXTO_TOTAL.getDescricao()))
@@ -1019,7 +1019,7 @@ public class ConsolidadoGEFIC
 								
 								if(motivoSaidaNormalizado.equals(ParametrosArquivoGEFICSaidaPacientesAnalitico.TEXTO_MOTIVO_OUTROS.getDescricao()))
 								{
-									DadoAnaliticoSaidaPacienteGEFIC motivoOutros = new DadoAnaliticoSaidaPacienteGEFIC();
+									DadoAnaliticoSaidaAgrupadoPacienteGEFIC motivoOutros = new DadoAnaliticoSaidaAgrupadoPacienteGEFIC();
 									motivoOutros.setSiglaEstabelecimento(siglaEstabelecimento);
 									motivoOutros.setEstabelecimento(estabelecimento);
 									motivoOutros.setPaciente(arquivoSaidas.getValorDaCelulaString(linhaExcel, ParametrosArquivoGEFICSaidaPacientesAnalitico.INDICE_COLUNA_PACIENTE.getIndice()));
@@ -1075,7 +1075,7 @@ public class ConsolidadoGEFIC
 		return "";
 	}
 	
-	private String registrarObservacaoOutros(AcoesGeraisPaginaWeb paginaWeb, WebDriver driver, ArrayList<DadoAnaliticoSaidaPacienteGEFIC> casosOutros)
+	private String registrarObservacaoOutros(AcoesGeraisPaginaWeb paginaWeb, WebDriver driver, ArrayList<DadoAnaliticoSaidaAgrupadoPacienteGEFIC> casosOutros)
 	{
 		ArrayList<String> opcoes = new ArrayList<String>();
 		
@@ -1103,7 +1103,7 @@ public class ConsolidadoGEFIC
 		
 		paginaWeb.clicarLinkPeloXPath(driver, IdentificadoresPaginaWebGEFIC.XPATH_FILAS_BOTAO_FILTROS.getTextoIdentificador());
 		
-		for(DadoAnaliticoSaidaPacienteGEFIC caso : casosOutros)
+		for(DadoAnaliticoSaidaAgrupadoPacienteGEFIC caso : casosOutros)
 		{
 	
 			try {
@@ -1224,17 +1224,17 @@ public class ConsolidadoGEFIC
 		return "";
 	}
 	
-	private String montarPlanilhaMotivoOutros(AcoesArquivoExcel arquivoConsolidado, ArrayList<DadoAnaliticoSaidaPacienteGEFIC> casosOutros)
+	private String montarPlanilhaMotivoOutros(AcoesArquivoExcel arquivoConsolidado, ArrayList<DadoAnaliticoSaidaAgrupadoPacienteGEFIC> casosOutros)
 	{
 		arquivoConsolidado.abrirPlanilha(ParametrosArquivoGEFICMotivoOutros.NOME_PLANILHA_OUTROS.getDescricao(), 0);
 		
 		int linhaArquivo = ParametrosArquivoGEFICMotivoOutros.LINHA_INICIAL_ARQUIVO.getIndice();
 		String nomeArquivo = arquivoConsolidado.getNomeDoAquivo();
 		
-		ArrayList<DadoAnaliticoSaidaPacienteGEFIC> listaCasosOutros = new ArrayList<DadoAnaliticoSaidaPacienteGEFIC>();
+		ArrayList<DadoAnaliticoSaidaAgrupadoPacienteGEFIC> listaCasosOutros = new ArrayList<DadoAnaliticoSaidaAgrupadoPacienteGEFIC>();
     	
     	try (FileInputStream in = new FileInputStream(nomeArquivo)) {
-    		listaCasosOutros = ExcelBinder.readSheet(in, DadoAnaliticoSaidaPacienteGEFIC.class, ParametrosArquivoGEFICMotivoOutros.NOME_PLANILHA_OUTROS.getDescricao(), ParametrosArquivoGEFICMotivoOutros.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
+    		listaCasosOutros = ExcelBinder.readSheet(in, DadoAnaliticoSaidaAgrupadoPacienteGEFIC.class, ParametrosArquivoGEFICMotivoOutros.NOME_PLANILHA_OUTROS.getDescricao(), ParametrosArquivoGEFICMotivoOutros.LINHA_INICIAL_ARQUIVO.getIndice() - 1, true);
         }
 		catch(Exception e)
 		{
@@ -1244,7 +1244,7 @@ public class ConsolidadoGEFIC
     	
     	HashMap<String, Integer> dadosInseridos = new HashMap<String, Integer>();
     	
-    	for(DadoAnaliticoSaidaPacienteGEFIC caso : listaCasosOutros)
+    	for(DadoAnaliticoSaidaAgrupadoPacienteGEFIC caso : listaCasosOutros)
     	{
     		String dataSaida = caso.getDataSaida();
     		caso.setCompetencia(normalizarDataParaDiaMesAno(dataSaida, "MMM/yyyy"));
@@ -1263,7 +1263,7 @@ public class ConsolidadoGEFIC
     	}
     	
 
-    	for(DadoAnaliticoSaidaPacienteGEFIC caso : casosOutros)
+    	for(DadoAnaliticoSaidaAgrupadoPacienteGEFIC caso : casosOutros)
     	{
     		if(!dadosInseridos.containsKey(caso.getEstabelecimento() + caso.getPaciente() + caso.getDataNascimento() + caso.getDataSaida() + caso.getProcedimento()))
     		{
@@ -1284,15 +1284,15 @@ public class ConsolidadoGEFIC
     	}
 
     	Collections.sort(listaCasosOutros, Comparator
-    		    .comparing(DadoAnaliticoSaidaPacienteGEFIC::getCompetenciaOrdenacao).reversed()
-    		    .thenComparing(DadoAnaliticoSaidaPacienteGEFIC::getEstabelecimento)
-    		    .thenComparing(DadoAnaliticoSaidaPacienteGEFIC::getDataSaidaOrdenacao).reversed()
-    		    .thenComparing(DadoAnaliticoSaidaPacienteGEFIC::getProcedimento)
+    		    .comparing(DadoAnaliticoSaidaAgrupadoPacienteGEFIC::getCompetenciaOrdenacao).reversed()
+    		    .thenComparing(DadoAnaliticoSaidaAgrupadoPacienteGEFIC::getEstabelecimento)
+    		    .thenComparing(DadoAnaliticoSaidaAgrupadoPacienteGEFIC::getDataSaidaOrdenacao).reversed()
+    		    .thenComparing(DadoAnaliticoSaidaAgrupadoPacienteGEFIC::getProcedimento)
     		);
     	
     	linhaArquivo = ParametrosArquivoGEFICMotivoOutros.LINHA_INICIAL_ARQUIVO.getIndice();
     	ArrayList<CelulaExcel> celulas = new ArrayList<CelulaExcel>();
-    	for(DadoAnaliticoSaidaPacienteGEFIC caso : listaCasosOutros)
+    	for(DadoAnaliticoSaidaAgrupadoPacienteGEFIC caso : listaCasosOutros)
     	{
     		LocalDate dataNascimento = LocalDate.parse(caso.getDataNascimento(), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     		LocalDate dataSaida = LocalDate.parse(caso.getDataSaida(), DateTimeFormatter.ofPattern("dd/MM/yyyy"));

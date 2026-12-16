@@ -35,6 +35,7 @@ import modelosDados.EntidadeLeito;
 import modelosDados.LinhaCensoLeitos;
 import tratamentoDeArquivos.Arquivo;
 import tratamentoDeArquivos.Pasta;
+import utils.Utils;
 
 public class FilaNominalSolicitacoesPendentes {
 	
@@ -180,6 +181,8 @@ public class FilaNominalSolicitacoesPendentes {
 		
 		for(int i = 0; i < tiposDeBusca.length; i++)
 		{
+			verificarExistenciaDeArquivosEApagar(entidade, tiposDeBusca[i]);
+			
 			paginaWeb.selecionarItemSelect(driver, IdentificadoresPaginaWebSIRESP.ID_AMBULATORIAL_REGULADA_SOLICITACOES_FILTRO_TIPO_CONSULTA_EXAME.getTextoIdentificador(), tiposDeBusca[i]);
 			try {
 				Thread.sleep(1000);
@@ -302,6 +305,8 @@ public class FilaNominalSolicitacoesPendentes {
 		
 		for(int i = 0; i < tiposDeBusca.length; i++)
 		{
+			verificarExistenciaDeArquivosEApagar(entidade, tiposDeBusca[i]);
+			
 			paginaWeb.selecionarItemSelect(driver, IdentificadoresPaginaWebSIRESP.ID_AMBULATORIAL_REGULADA_SOLICITACOES_FILTRO_TIPO_CONSULTA_EXAME.getTextoIdentificador(), tiposDeBusca[i]);
 
 			do
@@ -622,6 +627,26 @@ public class FilaNominalSolicitacoesPendentes {
 			
 		arquivo.mover(pastaEntidade + "\\" + arquivo.getNomeDoArquivo());
 			
+				
+		return "";
+	}
+	
+	private String verificarExistenciaDeArquivosEApagar(EntidadeCDRNaoRegulada entidade, String tipoDeBusca)
+	{
+		
+		Pasta pasta = new Pasta(pastaDestinoArquivos, true);
+			
+		String pastaEntidade = pastaDestinoArquivos + "\\" + anoCompetencia;
+			
+		pastaEntidade = pastaEntidade + "\\" + meses.getMeses().get(mesCompetencia - 1).getMesNumero() + " " + meses.getMeses().get(mesCompetencia - 1).getMesDescricao() + " " + anoCompetencia;
+		
+		pastaEntidade = pastaEntidade + "\\" + dataFormatadaPasta;
+		
+		pastaEntidade = pastaEntidade + "\\" + entidade.getDistrito();
+		
+		pastaEntidade = pastaEntidade + "\\" + tipoDeBusca.toUpperCase();
+			
+		Utils.removerArquivosPrefixo(pastaEntidade, ParametrosArquivoFilasNominaisRegulada.PREFIXO_NOME_ARQUIVO_REGULADA_SOLICITACOES.getDescricao());	
 				
 		return "";
 	}

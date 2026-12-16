@@ -16,6 +16,12 @@ public class PacientePorEspecialidadeGEFIC
 	
 	private int totalPacientesNumerico;
 	
+	public PacientePorEspecialidadeGEFIC() 
+	{
+		this.totalPacientesNumerico = 0;
+		this.totalPacientes = Integer.toString(totalPacientesNumerico);
+	}
+	
 	public String getEspecialidade() {
 		return especialidade;
 	}
@@ -46,6 +52,12 @@ public class PacientePorEspecialidadeGEFIC
 
 	public void setTotalPacientesNumerico(int totalPacientesNumerico) {
 		this.totalPacientesNumerico = totalPacientesNumerico;
+		this.totalPacientes = Integer.toString(totalPacientesNumerico);
+	}
+	
+	public void incrementarTotalPacientesNumerico(int totalPacientesNumerico) {
+		this.totalPacientesNumerico++;
+		this.totalPacientes = Integer.toString(totalPacientesNumerico);
 	}
 
 	public String getTotalPacientes() {
@@ -55,5 +67,7 @@ public class PacientePorEspecialidadeGEFIC
 	public void setTotalPacientes(String totalPacientes) {
 		this.totalPacientes = totalPacientes;
 	}
+	
+	
 	
 }

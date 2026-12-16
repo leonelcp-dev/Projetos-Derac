@@ -20,9 +20,11 @@ import org.openqa.selenium.WebElement;
 
 import dadosGerais.IdentificadoresPaginaWebSIRESP;
 import dadosGerais.IdentificadoresPaginaWebSIRESPInicio;
+import dadosGerais.IdentificadoresPastasCompartilhadasCDIDR;
 import dadosGerais.MesesFormatados;
 import dadosGerais.ParametrosArquivoCenso;
 import dadosGerais.ParametrosArquivoFilasNominais;
+import dadosGerais.ParametrosArquivoFilasNominaisRegulada;
 import interacao_externa.AcoesArquivoExcel;
 import interacao_externa.AcoesGeraisPaginaWeb;
 import interacao_externa.ConversaoHMTL_XLSX;
@@ -34,6 +36,7 @@ import modelosDados.EntidadeLeito;
 import modelosDados.LinhaCensoLeitos;
 import tratamentoDeArquivos.Arquivo;
 import tratamentoDeArquivos.Pasta;
+import utils.Utils;
 
 public class FilaNominalAgendamentosPendentes {
 	
@@ -190,6 +193,8 @@ public class FilaNominalAgendamentosPendentes {
 		
 		for(int i = 0; i < tiposDeBusca.length; i++)
 		{
+			verificarExistenciaDeArquivosEApagar(entidade, tiposDeBusca[i]);
+			
 			paginaWeb.selecionarItemSelect(driver, IdentificadoresPaginaWebSIRESP.ID_AMBULATORIAL_REGULADA_AGENDAMENTOS_FILTRO_TIPO_CONSULTA_EXAME.getTextoIdentificador(), tiposDeBusca[i]);
 			
 			paginaWeb.clicarBotaoSubmit(driver, IdentificadoresPaginaWebSIRESP.ID_AMBULATORIAL_REGULADA_AGENDAMENTOS_BOTAO_DOWNLOAD.getTextoIdentificador(), "id");
@@ -252,6 +257,26 @@ public class FilaNominalAgendamentosPendentes {
 			
 		arquivo.mover(pastaEntidade + "\\" + arquivo.getNomeDoArquivo());
 			
+				
+		return "";
+	}
+	
+	private String verificarExistenciaDeArquivosEApagar(EntidadeCDRNaoRegulada entidade, String tipoDeBusca)
+	{
+		
+		Pasta pasta = new Pasta(pastaDestinoArquivos, true);
+			
+		String pastaEntidade = pastaDestinoArquivos + "\\" + anoCompetencia;
+			
+		pastaEntidade = pastaEntidade + "\\" + meses.getMeses().get(mesCompetencia - 1).getMesNumero() + " " + meses.getMeses().get(mesCompetencia - 1).getMesDescricao() + " " + anoCompetencia;
+		
+		pastaEntidade = pastaEntidade + "\\" + dataFormatadaPasta;
+		
+		pastaEntidade = pastaEntidade + "\\" + entidade.getDistrito();
+		
+		pastaEntidade = pastaEntidade + "\\" + tipoDeBusca.toUpperCase();
+			
+		Utils.removerArquivosPrefixo(pastaEntidade, ParametrosArquivoFilasNominaisRegulada.PREFIXO_NOME_ARQUIVO_REGULADA_AGENDAMENTO.getDescricao());	
 				
 		return "";
 	}

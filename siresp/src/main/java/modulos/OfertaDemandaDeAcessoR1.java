@@ -4417,6 +4417,73 @@ public class OfertaDemandaDeAcessoR1 {
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoOfertaDemanda.INDICE_COLUNA_ATENDIMENTOS_DESISTENCIA.getIndice(), oferta.getRecepcaoDesistencia(), ParametrosArquivoOfertaDemanda.INDICE_COLUNA_ATENDIMENTOS_DESISTENCIA.getTipo()));
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoOfertaDemanda.INDICE_COLUNA_ATENDIMENTOS_DISPENSADO.getIndice(), oferta.getRecepcaoDispensado(), ParametrosArquivoOfertaDemanda.INDICE_COLUNA_ATENDIMENTOS_DISPENSADO.getTipo()));
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoOfertaDemanda.INDICE_COLUNA_ATENDIMENTOS_NAO_INFORMADO.getIndice(), oferta.getRecepcaoNaoInformado(), ParametrosArquivoOfertaDemanda.INDICE_COLUNA_ATENDIMENTOS_NAO_INFORMADO.getTipo()));
+			
+			try 
+			{
+				int ofertaTotal = Integer.parseInt(oferta.getOfertaDisponivel());
+				
+				if(ofertaTotal > 0)
+				{
+					int agendamentos = Integer.parseInt(oferta.getAgendamentoTotal());
+					int perdaPrimaria = (int)Math.max(0, ofertaTotal - agendamentos);
+					
+					double taxaPerdaPrimaria  = 1.0 * perdaPrimaria / ofertaTotal * 100;
+					double taxaAgendamento  = 1.0 * agendamentos / ofertaTotal * 100;
+	
+					oferta.setTaxaPerdaPrimaria(String.format("%.2f", taxaPerdaPrimaria));
+					oferta.setTaxaAgendamento(String.format("%.2f", taxaAgendamento));
+					
+					if(agendamentos > 0)
+					{
+						int atendidos = Integer.parseInt(oferta.getRecepcaoAtendido());
+						int ausentes = Integer.parseInt(oferta.getRecepcaoAusente());
+						int desistentes = Integer.parseInt(oferta.getRecepcaoDesistencia());
+						int dispensados = Integer.parseInt(oferta.getRecepcaoDispensado());
+						int naoInformados = Integer.parseInt(oferta.getRecepcaoNaoInformado());
+						
+						double taxaAtendidos = 1.0 * atendidos / agendamentos * 100;
+						double taxaAusentes = 1.0 * ausentes / agendamentos * 100;
+						double taxaDesistentes = 1.0 * desistentes / agendamentos * 100;
+						double taxaDispensados = 1.0 * dispensados / agendamentos * 100;
+						double taxaNaoInformados = 1.0 * naoInformados / agendamentos * 100;
+						
+						oferta.setTaxaAtendido(String.format("%.2f", taxaAtendidos));
+						oferta.setTaxaAusente(String.format("%.2f", taxaAusentes));
+						oferta.setTaxaDesistencia(String.format("%.2f", taxaDesistentes));
+						oferta.setTaxaDispensado(String.format("%.2f", taxaDispensados));
+						oferta.setTaxaNaoInformado(String.format("%.2f", taxaNaoInformados));
+					}
+					else
+					{
+						oferta.setTaxaAtendido("-");
+						oferta.setTaxaAusente("-");
+						oferta.setTaxaDesistencia("-");
+						oferta.setTaxaDispensado("-");
+						oferta.setTaxaNaoInformado("-");
+					}
+				}
+				else
+				{
+					oferta.setTaxaAtendido("-");
+					oferta.setTaxaAusente("-");
+					oferta.setTaxaDesistencia("-");
+					oferta.setTaxaDispensado("-");
+					oferta.setTaxaNaoInformado("-");
+					oferta.setTaxaPerdaPrimaria("-");
+					oferta.setTaxaAgendamento("-");
+				}
+				
+			}catch(Exception e)
+			{
+				oferta.setTaxaAtendido("-");
+				oferta.setTaxaAusente("-");
+				oferta.setTaxaDesistencia("-");
+				oferta.setTaxaDispensado("-");
+				oferta.setTaxaNaoInformado("-");
+				oferta.setTaxaAgendamento("-");
+				oferta.setTaxaPerdaPrimaria("-");
+			}
+			
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoOfertaDemanda.INDICE_COLUNA_CALCULOS_AGENDAMENTO.getIndice(), oferta.getTaxaAgendamento(), ParametrosArquivoOfertaDemanda.INDICE_COLUNA_CALCULOS_AGENDAMENTO.getTipo()));
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoOfertaDemanda.INDICE_COLUNA_CALCULOS_PERDA_PRIMARIA.getIndice(), oferta.getTaxaPerdaPrimaria(), ParametrosArquivoOfertaDemanda.INDICE_COLUNA_CALCULOS_PERDA_PRIMARIA.getTipo()));
 			celulas.add(criarCelula(linhaArquivo, ParametrosArquivoOfertaDemanda.INDICE_COLUNA_CALCULOS_ATENDIDO.getIndice(), oferta.getTaxaAtendido(), ParametrosArquivoOfertaDemanda.INDICE_COLUNA_CALCULOS_ATENDIDO.getTipo()));
@@ -4474,6 +4541,27 @@ public class OfertaDemandaDeAcessoR1 {
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_OFERTA_TOTAL.getIndice(), demanda.getOfertaTotal(), ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_OFERTA_TOTAL.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_AGENDAMENTOS.getIndice(), demanda.getAgendamentos(), ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_AGENDAMENTOS.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_PERDA_PRIMARIA.getIndice(), demanda.getPerdaPrimaria(), ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_PERDA_PRIMARIA.getTipo()));
+			
+			try 
+			{
+				int ofertaTotal = Integer.parseInt(demanda.getOfertaTotal());
+				
+				if(ofertaTotal > 0)
+				{
+					int agendamentos = Integer.parseInt(demanda.getAgendamentos());
+					int perdaPrimaria = (int)Math.max(0, ofertaTotal - agendamentos);
+					double taxaPerdaPrimaria  = 1.0 * perdaPrimaria / ofertaTotal * 100;
+	
+					demanda.setTaxaPerdaPrimaria(String.format("%.2f", taxaPerdaPrimaria));
+				}
+				else
+					demanda.setTaxaPerdaPrimaria("-");
+				
+			}catch(Exception e)
+			{
+				demanda.setTaxaPerdaPrimaria("-");
+			}
+			
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_TAXA_PERDA_PRIMARIA.getIndice(), demanda.getTaxaPerdaPrimaria(), ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_TAXA_PERDA_PRIMARIA.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_CALCULOS_TEMPO_DE_ESPERA.getIndice(), demanda.getTempoDeEspera(), ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_CALCULOS_TEMPO_DE_ESPERA.getTipo()));
 			celulas.add(criarCelula(linhaArquivoDemanda, ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_MAIS_VELHO_NA_FILA.getIndice(), demanda.getMaisVelhoNaFila(), ParametrosArquivoOfertaPlanilhaDemanda.INDICE_COLUNA_MAIS_VELHO_NA_FILA.getTipo()));

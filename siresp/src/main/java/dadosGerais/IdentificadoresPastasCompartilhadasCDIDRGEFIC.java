@@ -36,6 +36,14 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	TESTE_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO(12, "Análise Tempo de Espera por Procedimento GEFIC VAZIO.xlsx"),
 	TESTE_PASTA_DEMANDA_REPRIMIDA(12, "GEFIC\\Demanda Reprimida"),
 	TESTE_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO(12, "Demanda Reprimida - VAZIO.xlsx"),
+	TESTE_ARQUIVO_FILA_VAZIO(12, "GEFIC - FILA - VAZIO.xlsx"),
+	TESTE_ARQUIVO_BAIXADO_PACIENTES_POR_ESPECIALIDADE_VAZIO(13, "GEFIC - PACIENTE POR ESPECIALIDADE - VAZIO.xlsx"),
+	TESTE_ARQUIVO_BAIXADO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO(14, "GEFIC - TEMPO DE ESPERA POR PROCEDIMENTO - VAZIO.xlsx"),
+	TESTE_ARQUIVO_TRANSFERENCIAS_VAZIO(12, "Transferências - VAZIO.xlsx"),
+	TESTE_ARQUIVO_SAIDAS_BAIXADO_VAZIO(12, "GEFIC - SAIDAS - VAZIO.xlsx"),
+	TESTE_ARQUIVO_SAIDAS_VAZIO(12, "Saídas - VAZIO.xlsx"),
+	TESTE_ARQUIVO_ENTRADAS_BAIXADO_VAZIO(12, "GEFIC - ENTRADAS - VAZIO.xlsx"),
+	TESTE_ARQUIVO_ENTRADAS_VAZIO(12, "Entradas - VAZIO.xlsx"),
 
 	PROD_PASTA_RELATORIOS_GEFIC(9, "04. GEFIC"),
 	PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA(9, "02. LEITOS\\ADM_DERAC\\JANAINA\\GEFIC\\INDICADORES\\GEFIC " + MASCARA_NOMES_DINAMICOS.getTextoIdentificador() + ".xlsx"),
@@ -62,6 +70,14 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	PROD_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO(12, "Análise Tempo de Espera por Procedimento GEFIC VAZIO.xlsx"),
 	PROD_PASTA_DEMANDA_REPRIMIDA(12, "\\DEMANDA REPRIMIDA"),
 	PROD_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO(12, "Demanda Reprimida - VAZIO.xlsx"),
+	PROD_ARQUIVO_FILA_VAZIO(12, "GEFIC - FILA - VAZIO.xlsx"),
+	PROD_ARQUIVO_BAIXADO_PACIENTES_POR_ESPECIALIDADE_VAZIO(13, "GEFIC - PACIENTE POR ESPECIALIDADE - VAZIO.xlsx"),
+	PROD_ARQUIVO_BAIXADO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO(14, "GEFIC - TEMPO DE ESPERA POR PROCEDIMENTO - VAZIO.xlsx"),
+	PROD_ARQUIVO_TRANSFERENCIAS_VAZIO(12, "Transferências - VAZIO.xlsx"),
+	PROD_ARQUIVO_SAIDAS_BAIXADO_VAZIO(12, "GEFIC - SAIDAS - VAZIO.xlsx"),
+	PROD_ARQUIVO_SAIDAS_VAZIO(12, "Saídas - VAZIO.xlsx"),
+	PROD_ARQUIVO_ENTRADAS_BAIXADO_VAZIO(12, "GEFIC - ENTRADAS - VAZIO.xlsx"),
+	PROD_ARQUIVO_ENTRADAS_VAZIO(12, "Entradas - VAZIO.xlsx"),
 
 	TESTE(TESTE_PASTA_RELATORIOS_GEFIC.getTextoIdentificador(), TESTE_ARQUIVO_ENTIDADES.getTextoIdentificador(), 
 			TESTE_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), TESTE_ARQUIVO_CONSOLIDADO_GEFIC_OPM.getTextoIdentificador(),
@@ -75,7 +91,10 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			TESTE_NOME_ARQUIVO_GEFIC_REALIZADOS.getTextoIdentificador(), TESTE_NOME_ARQUIVO_PACIENTES_POR_ESPECIALIDADE.getTextoIdentificador(),
 			TESTE_NOME_ARQUIVO_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(), TESTE_NOME_ARQUIVO_ANALISE_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(),
 			TESTE_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador(), TESTE_PASTA_DEMANDA_REPRIMIDA.getTextoIdentificador(),
-			TESTE_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO.getTextoIdentificador()),
+			TESTE_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO.getTextoIdentificador(), TESTE_ARQUIVO_FILA_VAZIO.getTextoIdentificador(),
+			TESTE_ARQUIVO_BAIXADO_PACIENTES_POR_ESPECIALIDADE_VAZIO.getTextoIdentificador(), TESTE_ARQUIVO_BAIXADO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador(),
+			TESTE_ARQUIVO_TRANSFERENCIAS_VAZIO.getTextoIdentificador(), TESTE_ARQUIVO_SAIDAS_BAIXADO_VAZIO.getTextoIdentificador(), TESTE_ARQUIVO_SAIDAS_VAZIO.getTextoIdentificador(),
+			TESTE_ARQUIVO_ENTRADAS_BAIXADO_VAZIO.getTextoIdentificador(), TESTE_ARQUIVO_ENTRADAS_VAZIO.getTextoIdentificador()),
 	
 	PRODUCAO(PROD_PASTA_RELATORIOS_GEFIC.getTextoIdentificador(), PROD_ARQUIVO_ENTIDADES.getTextoIdentificador(), 
 			PROD_ARQUIVO_CONSOLIDADO_GEFIC_CIRURGIA_ELETIVA.getTextoIdentificador(), PROD_ARQUIVO_CONSOLIDADO_GEFIC_OPM.getTextoIdentificador(), 
@@ -89,7 +108,10 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			PROD_NOME_ARQUIVO_GEFIC_REALIZADOS.getTextoIdentificador(), PROD_NOME_ARQUIVO_PACIENTES_POR_ESPECIALIDADE.getTextoIdentificador(),
 			PROD_NOME_ARQUIVO_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(), PROD_NOME_ARQUIVO_ANALISE_TEMPOS_DE_ESPERA_POR_PROCEDIMENTO.getTextoIdentificador(),
 			PROD_ARQUIVO_ANALISE_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador(), PROD_PASTA_DEMANDA_REPRIMIDA.getTextoIdentificador(),
-			PROD_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO.getTextoIdentificador());
+			PROD_ARQUIVO_DEMANDA_REPRIMIDA_VAZIO.getTextoIdentificador(), PROD_ARQUIVO_FILA_VAZIO.getTextoIdentificador(),
+			PROD_ARQUIVO_BAIXADO_PACIENTES_POR_ESPECIALIDADE_VAZIO.getTextoIdentificador(), PROD_ARQUIVO_BAIXADO_TEMPO_DE_ESPERA_POR_PROCEDIMENTO_VAZIO.getTextoIdentificador(),
+			PROD_ARQUIVO_TRANSFERENCIAS_VAZIO.getTextoIdentificador(), PROD_ARQUIVO_SAIDAS_BAIXADO_VAZIO.getTextoIdentificador(), PROD_ARQUIVO_SAIDAS_VAZIO.getTextoIdentificador(),
+			PROD_ARQUIVO_ENTRADAS_BAIXADO_VAZIO.getTextoIdentificador(), PROD_ARQUIVO_ENTRADAS_VAZIO.getTextoIdentificador());
 	
 	private String pastaDadosGEFIC;
 	private String arquivoConsolidadoGEFICCirurgiasEletivas;
@@ -116,6 +138,14 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 	private String arquivoAnaliseTempoDeEsperaPorProcedimentoVazio;
 	private String pastaDemandaReprimida;
 	private String arquivoDemandaReprimidaVazio;
+	private String arquivoFilaVazio;
+	private String arquivoBaixadoPacientePorEspecialidadeVazio;
+	private String arquivoBaixadoTempoDeEsperaPorProcedimentoVazio;
+	private String arquivoTransferenciasVazio;
+	private String arquivoSaidasBaixadoVazio;
+	private String arquivoSaidasVazio;
+	private String arquivoEntradasBaixadoVazio;
+	private String arquivoEntradasVazio;
 	
 	private int indice;
 	private String textoIdentificador;
@@ -133,7 +163,9 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 			String arquivoPacientePorEspecialidadeVazio, String arquivoTempoDeEsperaPorProcedimentoVazio, String pastaConsolidadoGEFICCirurgiasEletivas, 
 			String pastaConsolidadoGEFICCopiaCirurgiasEletivas, String nomeArquivoGEFICRealizados, String nomeArquivoPacientesPorEspecialidade, 
 			String nomeArquivoTemposDeEsperaPorProcedimento, String nomeArquivoAnaliseTemposDeEsperaPorProcedimentoString, String arquivoAnaliseTempoDeEsperaPorProcedimentoVazio,
-			String pastaDemandaReprimida, String arquivoDemandaReprimidaVazio)
+			String pastaDemandaReprimida, String arquivoDemandaReprimidaVazio, String arquivoFilaVazio, String arquivoBaixadoPacientePorEspecialidadeVazio, 
+			String arquivoBaixadoTempoDeEsperaPorProcedimentoVazio, String arquivoTransferenciasVazio, String arquivoSaidasBaixadoVazio, String arquivoSaidasVazio,
+			String arquivoEntradasBaixadoVazio, String arquivoEntradasVazio)
 	{
 		this.pastaDadosGEFIC = pastaDadosGEFIC;
 		this.arquivoConsolidadoGEFICCirurgiasEletivas = arquivoConsolidadoGEFICCirurgiasEletivas;
@@ -160,6 +192,14 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 		this.arquivoAnaliseTempoDeEsperaPorProcedimentoVazio = arquivoAnaliseTempoDeEsperaPorProcedimentoVazio;
 		this.pastaDemandaReprimida = pastaDemandaReprimida;
 		this.arquivoDemandaReprimidaVazio = arquivoDemandaReprimidaVazio;
+		this.arquivoFilaVazio = arquivoFilaVazio;
+		this.arquivoBaixadoPacientePorEspecialidadeVazio = arquivoBaixadoPacientePorEspecialidadeVazio;
+		this.arquivoBaixadoTempoDeEsperaPorProcedimentoVazio = arquivoBaixadoTempoDeEsperaPorProcedimentoVazio;
+		this.arquivoTransferenciasVazio = arquivoTransferenciasVazio;
+		this.arquivoSaidasBaixadoVazio = arquivoSaidasBaixadoVazio;
+		this.arquivoSaidasVazio = arquivoSaidasVazio;
+		this.arquivoEntradasBaixadoVazio = arquivoEntradasBaixadoVazio;
+		this.arquivoEntradasVazio = arquivoEntradasVazio;
 	}
 
 	public String getTextoIdentificador() {
@@ -380,5 +420,70 @@ public enum IdentificadoresPastasCompartilhadasCDIDRGEFIC {
 
 	public void setArquivoDemandaReprimidaVazio(String arquivoDemandaReprimidaVazio) {
 		this.arquivoDemandaReprimidaVazio = arquivoDemandaReprimidaVazio;
+	}
+
+	public String getArquivoFilaVazio() {
+		return arquivoFilaVazio;
+	}
+
+	public void setArquivoFilaVazio(String arquivoFilaVazio) {
+		this.arquivoFilaVazio = arquivoFilaVazio;
+	}
+
+	public String getArquivoBaixadoPacientePorEspecialidadeVazio() {
+		return arquivoBaixadoPacientePorEspecialidadeVazio;
+	}
+
+	public void setArquivoBaixadoPacientePorEspecialidadeVazio(String arquivoBaixadoPacientePorEspecialidadeVazio) {
+		this.arquivoBaixadoPacientePorEspecialidadeVazio = arquivoBaixadoPacientePorEspecialidadeVazio;
+	}
+
+	public String getArquivoBaixadoTempoDeEsperaPorProcedimentoVazio() {
+		return arquivoBaixadoTempoDeEsperaPorProcedimentoVazio;
+	}
+
+	public void setArquivoBaixadoTempoDeEsperaPorProcedimentoVazio(
+			String arquivoBaixadoTempoDeEsperaPorProcedimentoVazio) {
+		this.arquivoBaixadoTempoDeEsperaPorProcedimentoVazio = arquivoBaixadoTempoDeEsperaPorProcedimentoVazio;
+	}
+
+	public String getArquivoTransferenciasVazio() {
+		return arquivoTransferenciasVazio;
+	}
+
+	public void setArquivoTransferenciasVazio(String arquivoTransferenciasVazio) {
+		this.arquivoTransferenciasVazio = arquivoTransferenciasVazio;
+	}
+
+	public String getArquivoSaidasBaixadoVazio() {
+		return arquivoSaidasBaixadoVazio;
+	}
+
+	public void setArquivoSaidasBaixadoVazio(String arquivoSaidasBaixadoVazio) {
+		this.arquivoSaidasBaixadoVazio = arquivoSaidasBaixadoVazio;
+	}
+
+	public String getArquivoSaidasVazio() {
+		return arquivoSaidasVazio;
+	}
+
+	public void setArquivoSaidasVazio(String arquivoSaidasVazio) {
+		this.arquivoSaidasVazio = arquivoSaidasVazio;
+	}
+
+	public String getArquivoEntradasVazio() {
+		return arquivoEntradasVazio;
+	}
+
+	public void setArquivoEntradasVazio(String arquivoEntradasVazio) {
+		this.arquivoEntradasVazio = arquivoEntradasVazio;
+	}
+
+	public String getArquivoEntradasBaixadoVazio() {
+		return arquivoEntradasBaixadoVazio;
+	}
+
+	public void setArquivoEntradasBaixadoVazio(String arquivoEntradasBaixadoVazio) {
+		this.arquivoEntradasBaixadoVazio = arquivoEntradasBaixadoVazio;
 	}
 }

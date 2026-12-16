@@ -1,10 +1,16 @@
 package utils;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.Locale;
 
 import com.ibm.icu.text.RuleBasedNumberFormat;
@@ -187,5 +193,49 @@ public class Utils {
 		
 		return rbnf.format(numero);
 	}
+	
+	public static String removerArquivosPrefixo(String caminhoPasta, String prefixo)
+	{
+		Path pasta = Paths.get(caminhoPasta);
+
+		try (DirectoryStream<Path> arquivos = Files.newDirectoryStream(pasta, prefixo + "*")) {
+
+		    for (Path arquivo : arquivos) {
+		        Files.deleteIfExists(arquivo);
+		    }
+		}
+		catch(Exception e)
+		{
+			
+		}
+		
+		return "";
+	}
+	
+	public static void apagarPasta(Path pasta)
+	{
+
+		try {
+			
+	        if (!Files.exists(pasta)) {
+	            return;
+	        }
+	
+	        Files.walk(pasta).sorted(Comparator.reverseOrder()) // filhos primeiro
+	             .forEach(path -> {
+	                 try {
+	                	 if(Files.isDirectory(path))
+	                		 apagarPasta(path);
+	                	 else
+	                		 Files.deleteIfExists(path);
+	                 } catch (IOException e) {
+	                     throw new RuntimeException(e);
+	                 }
+	             });
+		}catch(Exception e)
+		{
+			
+		}
+    }
 
 }

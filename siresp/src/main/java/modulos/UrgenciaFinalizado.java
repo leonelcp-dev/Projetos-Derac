@@ -2082,6 +2082,7 @@ public class UrgenciaFinalizado
 		}
 		else if(tipo.equals("Porcentagem"))
 		{
+			System.out.println(valor);
 			try
 			{
 				String valorReal = valor.replace("%", "").replace(",", ".");
